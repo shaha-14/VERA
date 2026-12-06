@@ -1,0 +1,1 @@
+- [VÉRA brand direction](vera-brand.md) — User-defined luxury handbag identity, KWD pricing, restrained palette, and visual constraints.
