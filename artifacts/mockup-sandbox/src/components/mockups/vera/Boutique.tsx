@@ -7,17 +7,17 @@ import "./_group.css";
 
 type View = "home" | "shop" | "collection" | "about" | "contact" | "favorites";
 type Category = "كلاسيكية" | "كتف" | "كبيرة" | "كروس" | "مناسبات";
-type Product = { id: number; name: string; category: Category; price: number; image: string; note: string; label?: string; best?: boolean; newest?: boolean };
+type Product = { id: number; name: string; nameEn: string; category: Category; categoryEn: string; price: number; image: string; note: string; noteEn: string; label?: string; labelEn?: string; best?: boolean; newest?: boolean };
 type CartItem = { id: number; quantity: number };
 const products: Product[] = [
-  { id: 1, name: "حقيبة إليان الكلاسيكية", category: "كلاسيكية", price: 189, image: "/__mockup/images/vera-product-1.jpg", note: "جلد طبيعي · بني كونياك", label: "الأكثر طلباً", best: true },
-  { id: 2, name: "حقيبة لورين للكتف", category: "كتف", price: 164, image: "/__mockup/images/vera-product-2.jpg", note: "جلد ناعم · تاوب دافئ", best: true },
-  { id: 3, name: "حقيبة ماريسا الكبيرة", category: "كبيرة", price: 215, image: "/__mockup/images/vera-product-3.jpg", note: "جلد عاجي · مساحة رحبة", label: "جديد", newest: true },
-  { id: 4, name: "حقيبة نوا كروس", category: "كروس", price: 142, image: "/__mockup/images/vera-product-4.jpg", note: "جلد أسود · لمسات ذهبية", best: true },
-  { id: 5, name: "حقيبة سيلين للمساء", category: "مناسبات", price: 128, image: "/__mockup/images/vera-product-5.jpg", note: "ساتان شامبانيا · إصدار محدود", label: "جديد", newest: true },
-  { id: 6, name: "حقيبة أماليا السرجية", category: "كتف", price: 176, image: "/__mockup/images/vera-product-6.jpg", note: "جلد شوكولاتة · تصميم منحوت", newest: true },
-  { id: 7, name: "حقيبة إيزابيل الصغيرة", category: "كروس", price: 139, image: "/__mockup/images/vera-product-7.jpg", note: "جلد عاجي · خفيفة وعملية" },
-  { id: 8, name: "حقيبة أودري للمناسبات", category: "مناسبات", price: 151, image: "/__mockup/images/vera-product-8.jpg", note: "مخمل أسود · لمسة مسائية" },
+  { id: 1, name: "حقيبة إليان الكلاسيكية", nameEn: "Éliane Classic Bag", category: "كلاسيكية", categoryEn: "Classic", price: 189, image: "/__mockup/images/vera-product-1.jpg", note: "جلد طبيعي · بني كونياك", noteEn: "Genuine leather · cognac", label: "الأكثر طلباً", labelEn: "Bestseller", best: true },
+  { id: 2, name: "حقيبة لورين للكتف", nameEn: "Laurène Shoulder Bag", category: "كتف", categoryEn: "Shoulder", price: 164, image: "/__mockup/images/vera-product-2.jpg", note: "جلد ناعم · تاوب دافئ", noteEn: "Supple leather · warm taupe", best: true },
+  { id: 3, name: "حقيبة ماريسا الكبيرة", nameEn: "Marisa Everyday Tote", category: "كبيرة", categoryEn: "Tote", price: 215, image: "/__mockup/images/vera-product-3.jpg", note: "جلد عاجي · مساحة رحبة", noteEn: "Ivory leather · generous interior", label: "جديد", labelEn: "New", newest: true },
+  { id: 4, name: "حقيبة نوا كروس", nameEn: "Noa Crossbody", category: "كروس", categoryEn: "Crossbody", price: 142, image: "/__mockup/images/vera-product-4.jpg", note: "جلد أسود · لمسات ذهبية", noteEn: "Black leather · soft gold details", best: true },
+  { id: 5, name: "حقيبة سيلين للمساء", nameEn: "Céline Evening Clutch", category: "مناسبات", categoryEn: "Occasion", price: 128, image: "/__mockup/images/vera-product-5.jpg", note: "ساتان شامبانيا · إصدار محدود", noteEn: "Champagne satin · limited edition", label: "جديد", labelEn: "New", newest: true },
+  { id: 6, name: "حقيبة أماليا السرجية", nameEn: "Amalia Saddle Bag", category: "كتف", categoryEn: "Shoulder", price: 176, image: "/__mockup/images/vera-product-6.jpg", note: "جلد شوكولاتة · تصميم منحوت", noteEn: "Chocolate leather · sculpted silhouette", newest: true },
+  { id: 7, name: "حقيبة إيزابيل الصغيرة", nameEn: "Isabelle Mini Crossbody", category: "كروس", categoryEn: "Crossbody", price: 139, image: "/__mockup/images/vera-product-7.jpg", note: "جلد عاجي · خفيفة وعملية", noteEn: "Ivory leather · light and considered" },
+  { id: 8, name: "حقيبة أودري للمناسبات", nameEn: "Audrey Evening Bag", category: "مناسبات", categoryEn: "Occasion", price: 151, image: "/__mockup/images/vera-product-8.jpg", note: "مخمل أسود · لمسة مسائية", noteEn: "Black velvet · an evening finish" },
 ];
 const categories: (Category | "الكل")[] = ["الكل", "كلاسيكية", "كتف", "كبيرة", "كروس", "مناسبات"];
 const navItems: { id: View; label: string }[] = [
@@ -31,26 +31,30 @@ const loadList = <T,>(key: string, fallback: T): T => {
   catch { return fallback; }
 };
 
-function ProductCard({ product, isFavorite, onFavorite, onAdd }: {
-  product: Product; isFavorite: boolean; onFavorite: () => void; onAdd: () => void;
+function ProductCard({ product, isFavorite, onFavorite, onAdd, lang }: {
+  product: Product; isFavorite: boolean; onFavorite: () => void; onAdd: () => void; lang: "ar" | "en";
 }) {
+  const name = lang === "en" ? product.nameEn : product.name;
   return <article className="v-card">
     <div className="v-card-image">
-      <img src={product.image} alt={product.name} loading="lazy" />
-      {product.label && <span className="v-product-tag">{product.label}</span>}
-      <button className={`v-fav${isFavorite ? " selected" : ""}`} onClick={onFavorite} aria-label={isFavorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"}>
+      <img src={product.image} alt={lang === "en" ? `${name}, VÉRA handbag` : name} loading="lazy" />
+      {product.label && <span className="v-product-tag">{lang === "en" ? product.labelEn : product.label}</span>}
+      <button className={`v-fav${isFavorite ? " selected" : ""}`} onClick={onFavorite} aria-label={isFavorite ? (lang === "en" ? "Remove from favourites" : "إزالة من المفضلة") : (lang === "en" ? "Add to favourites" : "إضافة إلى المفضلة")}>
         <Heart size={17} strokeWidth={1.5} fill={isFavorite ? "currentColor" : "none"} />
       </button>
     </div>
     <div className="v-card-meta">
-      <div><h3 className="v-card-title">{product.name}</h3><div className="v-card-sub">{product.note}</div></div>
-      <span className="v-price">{money(product.price)}</span>
+      <div><h3 className="v-card-title">{name}</h3><div className="v-card-sub">{lang === "en" ? product.noteEn : product.note}</div></div>
+      <span className="v-price">{lang === "en" ? `KWD ${product.price.toFixed(3)}` : money(product.price)}</span>
     </div>
-    <button className="v-add" onClick={onAdd}>أضيفي إلى الحقيبة</button>
+    <button className="v-add" onClick={onAdd}>{lang === "en" ? "Add to bag" : "أضيفي إلى الحقيبة"}</button>
   </article>;
 }
 
 export function Boutique() {
+  const [lang, setLang] = useState<"ar" | "en">(() => loadList<"ar" | "en">("vera-language", "ar"));
+  const en = lang === "en";
+  const t = (ar: string, english: string) => en ? english : ar;
   const [view, setView] = useState<View>("home");
   const [category, setCategory] = useState<Category | "الكل">("الكل");
   const [query, setQuery] = useState("");
@@ -63,6 +67,7 @@ export function Boutique() {
 
   useEffect(() => { localStorage.setItem("vera-cart", JSON.stringify(cart)); }, [cart]);
   useEffect(() => { localStorage.setItem("vera-favorites", JSON.stringify(favorites)); }, [favorites]);
+  useEffect(() => { localStorage.setItem("vera-language", lang); }, [lang]);
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 2600);
@@ -73,7 +78,7 @@ export function Boutique() {
   const total = cart.reduce((sum, item) => sum + (products.find(p => p.id === item.id)?.price ?? 0) * item.quantity, 0);
   const visibleProducts = useMemo(() => {
     const source = view === "favorites" ? products.filter(p => favorites.includes(p.id)) : products;
-    return source.filter(p => (category === "الكل" || p.category === category) && p.name.toLocaleLowerCase("ar").includes(query.trim().toLocaleLowerCase("ar")));
+    return source.filter(p => (category === "الكل" || p.category === category) && `${p.name} ${p.nameEn}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   }, [category, favorites, query, view]);
 
   const go = (next: View) => {
@@ -86,7 +91,7 @@ export function Boutique() {
       return found ? current.map(item => item.id === id ? { ...item, quantity: item.quantity + 1 } : item) : [...current, { id, quantity: 1 }];
     });
     const product = products.find(p => p.id === id);
-    setToast(`أضيفت «${product?.name ?? "الحقيبة"}» إلى حقيبتك`);
+    setToast(en ? `${product?.nameEn ?? "Bag"} added to your bag` : `أضيفت «${product?.name ?? "الحقيبة"}» إلى حقيبتك`);
   };
   const adjustQuantity = (id: number, amount: number) => setCart(current => current
     .map(item => item.id === id ? { ...item, quantity: item.quantity + amount } : item)
@@ -97,100 +102,106 @@ export function Boutique() {
   const latest = products.filter(p => p.newest);
 
   const productGrid = (items: Product[]) => <div className="v-card-grid">
-    {items.map(product => <ProductCard key={product.id} product={product} isFavorite={favorites.includes(product.id)}
+    {items.map(product => <ProductCard key={product.id} product={product} lang={lang} isFavorite={favorites.includes(product.id)}
       onFavorite={() => toggleFavorite(product.id)} onAdd={() => addToCart(product.id)} />)}
   </div>;
   const pageIntro = (title: string, description: string) => <div className="v-page-intro">
-    <span className="v-eyebrow">VÉRA · أناقة بتفاصيلها</span><h1>{title}</h1><p>{description}</p>
+    <span className="v-eyebrow">{t("VÉRA · أناقة بتفاصيلها", "VÉRA · ELEGANCE IN EVERY DETAIL")}</span><h1>{title}</h1><p>{description}</p>
   </div>;
   const renderHome = () => <>
     <section className="v-hero">
       <div className="v-hero-copy">
-        <span className="v-eyebrow">دار VÉRA · الكويت</span>
-        <h1>Elegance in<br />Every Detail.<span>تفاصيل تبقى معكِ</span></h1>
-        <p className="v-copy">حقائب تُصاغ لترافق أيامكِ الجميلة؛ أناقة هادئة، وحرفية تمنح كل تفصيل مكانه.</p>
-        <div className="v-hero-actions"><button className="v-btn" onClick={() => go("shop")}>اكتشفي الحقائب <ArrowLeft size={15} /></button><button className="v-text-btn" onClick={() => go("collection")}>حكاية المجموعة <ArrowLeft size={14} /></button></div>
+        <span className="v-eyebrow">{t("دار VÉRA · الكويت", "THE HOUSE OF VÉRA · KUWAIT")}</span>
+        <h1 style={{textAlign: en ? "left" : "right"}}>Elegance in<br />Every Detail.<span>{t("تفاصيل تبقى معكِ", "Made to stay with you")}</span></h1>
+        <p className="v-copy">{t("حقائب تُصاغ لترافق أيامكِ الجميلة؛ أناقة هادئة، وحرفية تمنح كل تفصيل مكانه.", "Handbags made for your most beautiful days — quiet elegance, considered craft, and a place for every detail.")}</p>
+        <div className="v-hero-actions"><button className="v-btn" onClick={() => go("shop")}>{t("اكتشفي الحقائب", "Discover the bags")} <ArrowLeft size={15} /></button><button className="v-text-btn" onClick={() => go("collection")}>{t("حكاية المجموعة", "The collection story")} <ArrowLeft size={14} /></button></div>
       </div>
-      <div className="v-hero-img"><img src="/__mockup/images/vera-hero.jpg" alt="حقيبة VÉRA جلدية في ضوء مرسم دافئ" /></div>
+      <div className="v-hero-img"><img src="/__mockup/images/vera-hero.jpg" alt={t("حقيبة VÉRA جلدية في ضوء مرسم دافئ", "A VÉRA leather handbag in warm atelier light")} /></div>
     </section>
     <section className="v-section">
-      <div className="v-section-head"><div><span className="v-eyebrow">اختيارات الدار</span><h2>الأكثر تميزاً</h2><p>قطع محبوبة، صُممت لتدوم أكثر من موسم.</p></div><button className="v-text-btn" onClick={() => go("shop")}>تصفحي المتجر <ArrowLeft size={14} /></button></div>
+      <div className="v-section-head"><div><span className="v-eyebrow">{t("اختيارات الدار", "HOUSE FAVOURITES")}</span><h2>{t("الأكثر تميزاً", "Most loved")}</h2><p>{t("قطع محبوبة، صُممت لتدوم أكثر من موسم.", "Beloved pieces, designed to outlast a season.")}</p></div><button className="v-text-btn" onClick={() => go("shop")}>{t("تصفحي المتجر", "Explore the boutique")} <ArrowLeft size={14} /></button></div>
       {productGrid(featured)}
     </section>
     <section className="v-story-band">
-      <div className="v-story-image"><img src="/__mockup/images/vera-product-3.jpg" alt="حقيبة ماريسا بتصميم عملي وأنيق" loading="lazy" /></div>
-      <div className="v-story-copy"><span className="v-eyebrow">تفاصيل مدروسة</span><h2>للجمال مساحة<br />في كل يوم.</h2><p>من صباحٍ يبدأ على مهل إلى أمسية لا تُنسى، نصمم قطعاً تمنح الإطلالة ثقة هادئة وتحمل essentials يومكِ برشاقة.</p><button className="v-text-btn" onClick={() => go("about")}>تعرّفي إلى VÉRA <ArrowLeft size={14} /></button></div>
+      <div className="v-story-image"><img src="/__mockup/images/vera-product-3.jpg" alt={t("حقيبة ماريسا بتصميم عملي وأنيق", "The Marisa tote, practical and elegant")} loading="lazy" /></div>
+      <div className="v-story-copy"><span className="v-eyebrow">{t("تفاصيل مدروسة", "CONSIDERED DETAILS")}</span><h2>{en ? "Room for beauty, every day." : <>للجمال مساحة<br />في كل يوم.</>}</h2><p>{t("من صباحٍ يبدأ على مهل إلى أمسية لا تُنسى، نصمم قطعاً تمنح الإطلالة ثقة هادئة وتحمل essentials يومكِ برشاقة.", "From a slow morning to an unforgettable evening, each piece brings quiet confidence and carries the essentials with ease.")}</p><button className="v-text-btn" onClick={() => go("about")}>{t("تعرّفي إلى VÉRA", "Discover VÉRA")} <ArrowLeft size={14} /></button></div>
     </section>
     <section className="v-section">
-      <div className="v-section-head"><div><span className="v-eyebrow">وصلت حديثاً</span><h2>فصل جديد من الأناقة</h2><p>إصدارات الموسم بلمساتها الهادئة.</p></div><button className="v-text-btn" onClick={() => go("shop")}>كل الحقائب <ArrowLeft size={14} /></button></div>
+      <div className="v-section-head"><div><span className="v-eyebrow">{t("وصلت حديثاً", "JUST ARRIVED")}</span><h2>{t("فصل جديد من الأناقة", "A new chapter in elegance")}</h2><p>{t("إصدارات الموسم بلمساتها الهادئة.", "The season’s newest pieces, in their quietest form.")}</p></div><button className="v-text-btn" onClick={() => go("shop")}>{t("كل الحقائب", "View all bags")} <ArrowLeft size={14} /></button></div>
       {productGrid(latest)}
     </section>
-    <div className="v-manifesto"><small>VÉRA · EST. WITH CARE</small><blockquote>“لا تحتاج الأناقة إلى أن ترفع صوتها؛ يكفي أن تتقن التفاصيل.”</blockquote><button className="v-text-btn" onClick={() => go("collection")}>اكتشفي حكاية المجموعة <ArrowLeft size={14} /></button></div>
+    <div className="v-manifesto"><small>VÉRA · EST. WITH CARE</small><blockquote>{t("“لا تحتاج الأناقة إلى أن ترفع صوتها؛ يكفي أن تتقن التفاصيل.”", "“Elegance need not raise its voice; it only needs to get the details right.”")}</blockquote><button className="v-text-btn" onClick={() => go("collection")}>{t("اكتشفي حكاية المجموعة", "Discover the collection story")} <ArrowLeft size={14} /></button></div>
   </>;
 
   const renderShop = (favoriteMode = false) => <>
-    {pageIntro(favoriteMode ? "قائمة المفضلة" : "حقائب الدار", favoriteMode ? "قطع اخترتِ الاحتفاظ بها هنا، لتعودي إليها متى شئتِ." : "اختاري رفيقتكِ القادمة من تصاميم VÉRA المصنوعة بعناية لترافق إيقاع يومكِ.")}
+    {pageIntro(favoriteMode ? t("قائمة المفضلة", "Your favourites") : t("حقائب الدار", "The handbag collection"), favoriteMode ? t("قطع اخترتِ الاحتفاظ بها هنا، لتعودي إليها متى شئتِ.", "Pieces you have saved, ready whenever you are.") : t("اختاري رفيقتكِ القادمة من تصاميم VÉRA المصنوعة بعناية لترافق إيقاع يومكِ.", "Find your next everyday companion among VÉRA’s thoughtfully made designs."))}
     <div className="v-filterbar">
-      <div className="v-filters">{categories.map(item => <button key={item} className={`v-filter${category === item ? " active" : ""}`} onClick={() => setCategory(item)}>{item}</button>)}</div>
-      <label className="v-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحثي عن حقيبتكِ" aria-label="ابحثي عن حقيبة بالاسم" /><button aria-label="مسح البحث" onClick={() => setQuery("")} style={{border:0,background:"none",cursor:"pointer",padding:0}}>{query && <X size={14} />}</button></label>
+      <div className="v-filters">{categories.map(item => <button key={item} className={`v-filter${category === item ? " active" : ""}`} onClick={() => setCategory(item)}>{en ? ({ "الكل": "All", "كلاسيكية": "Classic", "كتف": "Shoulder", "كبيرة": "Tote", "كروس": "Crossbody", "مناسبات": "Occasion" } as Record<string, string>)[item] : item}</button>)}</div>
+      <label className="v-search"><Search size={15} /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t("ابحثي عن حقيبتكِ", "Search handbags")} aria-label={t("ابحثي عن حقيبة بالاسم", "Search bags by name")} /><button aria-label={t("مسح البحث", "Clear search")} onClick={() => setQuery("")} style={{border:0,background:"none",cursor:"pointer",padding:0}}>{query && <X size={14} />}</button></label>
     </div>
-    {visibleProducts.length ? productGrid(visibleProducts) : <div className="v-empty"><h3>{favoriteMode && !favorites.length ? "لم تحفظي أي حقيبة بعد" : "لم نجد ما تبحثين عنه"}</h3><p>{favoriteMode && !favorites.length ? "اضغطي على القلب بجانب أي تصميم ليبقى قريباً منكِ." : "جرّبي اسماً آخر أو اختاري تصنيفاً مختلفاً."}</p><button className="v-btn v-outline" onClick={() => favoriteMode ? go("shop") : (setQuery(""), setCategory("الكل"))}>{favoriteMode ? "استكشفي الحقائب" : "عرض كل التصاميم"}</button></div>}
+    {visibleProducts.length ? productGrid(visibleProducts) : <div className="v-empty"><h3>{favoriteMode && !favorites.length ? t("لم تحفظي أي حقيبة بعد", "No saved handbags yet") : t("لم نجد ما تبحثين عنه", "No bags found")}</h3><p>{favoriteMode && !favorites.length ? t("اضغطي على القلب بجانب أي تصميم ليبقى قريباً منكِ.", "Tap the heart on any design to keep it close.") : t("جرّبي اسماً آخر أو اختاري تصنيفاً مختلفاً.", "Try another name or choose a different category.")}</p><button className="v-btn v-outline" onClick={() => favoriteMode ? go("shop") : (setQuery(""), setCategory("الكل"))}>{favoriteMode ? t("استكشفي الحقائب", "Explore handbags") : t("عرض كل التصاميم", "View all designs")}</button></div>}
   </>;
 
   const renderCollection = () => <>
     <section className="v-collection-hero">
-      <div className="v-collection-hero-copy"><span className="v-eyebrow">مجموعة 01 · 2025</span><h1>بين ضوء الصباح<br />ووهج المساء.</h1><p>مجموعة تستلهم إيقاع المرأة العصرية في الكويت؛ ألوانٌ من الحجر والجلد، وخطوطٌ أنثوية تعرف كيف تجمع بين الحضور وسهولة الحركة.</p><button className="v-btn" style={{alignSelf:"flex-start",marginTop:14}} onClick={() => go("shop")}>تصفحي المجموعة <ArrowLeft size={15} /></button></div>
-      <img src="/__mockup/images/vera-hero.jpg" alt="من أجواء مجموعة VÉRA الجديدة" />
+      <div className="v-collection-hero-copy"><span className="v-eyebrow">{t("مجموعة 01 · 2025", "COLLECTION 01 · 2025")}</span><h1>{en ? <>Between morning<br />light and evening.</> : <>بين ضوء الصباح<br />ووهج المساء.</>}</h1><p>{t("مجموعة تستلهم إيقاع المرأة العصرية في الكويت؛ ألوانٌ من الحجر والجلد، وخطوطٌ أنثوية تعرف كيف تجمع بين الحضور وسهولة الحركة.", "Inspired by the rhythm of the modern woman in Kuwait: tones of stone and leather, and feminine silhouettes that balance presence with ease.")}</p><button className="v-btn" style={{alignSelf:"flex-start",marginTop:14}} onClick={() => go("shop")}>{t("تصفحي المجموعة", "Explore the collection")} <ArrowLeft size={15} /></button></div>
+       <img src="/__mockup/images/vera-hero.jpg" alt={t("من أجواء مجموعة VÉRA الجديدة", "A glimpse of the new VÉRA collection")} />
     </section>
     <section className="v-collection-note">
-      <div><span className="v-eyebrow">المجموعة كما نراها</span><h2>أناقة تعرف<br />إيقاعكِ.</h2><p>في هذه المجموعة، تلتقي البنية الواضحة بملمس الجلد اللين. درجات الشوكولاتة والعاجي والرملي تمنح كل قطعة حضوراً طبيعياً، بينما تمنحها التفاصيل المعدنية الهادئة لمسة من الضوء.</p><p>صُممت كل حقيبة لتنتقل معكِ بين لحظات اليوم بلا تكلف، وتبقى اختياراً تحبين العودة إليه.</p></div>
+      <div><span className="v-eyebrow">{t("المجموعة كما نراها", "OUR COLLECTION, CONSIDERED")}</span><h2>{en ? <>Elegance in<br />your rhythm.</> : <>أناقة تعرف<br />إيقاعكِ.</>}</h2><p>{t("في هذه المجموعة، تلتقي البنية الواضحة بملمس الجلد اللين. درجات الشوكولاتة والعاجي والرملي تمنح كل قطعة حضوراً طبيعياً، بينما تمنحها التفاصيل المعدنية الهادئة لمسة من الضوء.", "Here, sculptural lines meet supple leather. Chocolate, ivory and sand lend each piece a natural presence; quiet metal details bring a little light.")}</p><p>{t("صُممت كل حقيبة لتنتقل معكِ بين لحظات اليوم بلا تكلف، وتبقى اختياراً تحبين العودة إليه.", "Each bag moves with you through the day, an effortless piece you will return to.")}</p></div>
       <div className="v-note-mark"><span>Elegance in<br />Every Detail.</span></div>
     </section>
-    <section className="v-section"><div className="v-section-head"><div><span className="v-eyebrow">اختاري قصتكِ</span><h2>قطع من المجموعة</h2></div></div>{productGrid(products.slice(0, 4))}</section>
+    <section className="v-section"><div className="v-section-head"><div><span className="v-eyebrow">{t("اختاري قصتكِ", "FIND YOUR STORY")}</span><h2>{t("قطع من المجموعة", "Pieces from the collection")}</h2></div></div>{productGrid(products.slice(0, 4))}</section>
   </>;
 
   const renderAbout = () => <>
     <section className="v-about-hero">
-      <img src="/__mockup/images/vera-product-6.jpg" alt="حرفية جلدية مستوحاة من مشاغل أوروبا" />
-      <div className="v-about-hero-copy"><span className="v-eyebrow">حكاية VÉRA</span><h1>الجمال في<br />ما يدوم.</h1><p>VÉRA دار حقائب نسائية تستلهم هدوء الحرفية الأوروبية وتعيد قراءته بروح المرأة المعاصرة في الكويت.</p></div>
+      <img src="/__mockup/images/vera-product-6.jpg" alt={t("حرفية جلدية مستوحاة من مشاغل أوروبا", "Leather craftsmanship inspired by European ateliers")} />
+      <div className="v-about-hero-copy"><span className="v-eyebrow">{t("حكاية VÉRA", "THE VÉRA STORY")}</span><h1>{en ? <>Beauty in<br />what endures.</> : <>الجمال في<br />ما يدوم.</>}</h1><p>{t("VÉRA دار حقائب نسائية تستلهم هدوء الحرفية الأوروبية وتعيد قراءته بروح المرأة المعاصرة في الكويت.", "VÉRA is a house of handbags inspired by the quiet craft of Europe, reimagined for the modern woman in Kuwait.")}</p></div>
     </section>
-    <section className="v-prose"><span className="v-eyebrow" style={{justifyContent:"center"}}>رؤيتنا</span><h2>كلاسيكية، لكن لا تقف عند زمن.</h2><p>نؤمن بأن الحقيبة الجميلة ليست تفصيلاً عابراً؛ إنها رفيقة يومية تجمع بين التصميم الأنيق والعملية الصادقة. لذلك نختار خطوطاً واضحة، خامات ذات ملمس غني، ومساحات مدروسة لترافق تفاصيل الحياة الحقيقية. نبحث عن التوازن بين ما هو خالد وما هو جديد، ونترك للمرأة أن تمنح كل قطعة حكايتها الخاصة.</p></section>
+    <section className="v-prose"><span className="v-eyebrow" style={{justifyContent:"center"}}>{t("رؤيتنا", "OUR POINT OF VIEW")}</span><h2>{t("كلاسيكية، لكن لا تقف عند زمن.", "Classic, never bound by time.")}</h2><p>{t("نؤمن بأن الحقيبة الجميلة ليست تفصيلاً عابراً؛ إنها رفيقة يومية تجمع بين التصميم الأنيق والعملية الصادقة. لذلك نختار خطوطاً واضحة، خامات ذات ملمس غني، ومساحات مدروسة لترافق تفاصيل الحياة الحقيقية. نبحث عن التوازن بين ما هو خالد وما هو جديد، ونترك للمرأة أن تمنح كل قطعة حكايتها الخاصة.", "We believe a beautiful handbag is more than an accessory — it is an everyday companion where considered design meets genuine function. We choose clear lines, rich textures and thoughtful proportions for real life. Balancing the timeless with the new, we leave room for every woman to make each piece her own.")}</p></section>
     <div className="v-values">
-      <div className="v-value"><strong>تفاصيل لها معنى</strong><p>كل خط وإغلاق ولمسة معدنية موجودة لسبب، لا للزينة وحدها.</p></div>
-      <div className="v-value"><strong>جمال عملي</strong><p>أناقة تنتمي إلى يومكِ، لا إلى مناسبة واحدة فقط.</p></div>
-      <div className="v-value"><strong>ثقة هادئة</strong><p>تصميم يلفت النظر برقيّه، ويمنحكِ مساحة لتكوني أنتِ.</p></div>
+      <div className="v-value"><strong>{t("تفاصيل لها معنى", "Details with meaning")}</strong><p>{t("كل خط وإغلاق ولمسة معدنية موجودة لسبب، لا للزينة وحدها.", "Every line, clasp and metal detail has a purpose beyond adornment.")}</p></div>
+      <div className="v-value"><strong>{t("جمال عملي", "Beauty in practice")}</strong><p>{t("أناقة تنتمي إلى يومكِ، لا إلى مناسبة واحدة فقط.", "Elegance made for your everyday, not just a special occasion.")}</p></div>
+      <div className="v-value"><strong>{t("ثقة هادئة", "Quiet confidence")}</strong><p>{t("تصميم يلفت النظر برقيّه، ويمنحكِ مساحة لتكوني أنتِ.", "A graceful presence that leaves room for you to be yourself.")}</p></div>
     </div>
   </>;
 
   const renderContact = () => <>
-    {pageIntro("يسعدنا لقاؤكِ", "للاستفسارات حول التصاميم أو لمشاركة رأيكِ، اتركي لنا رسالة عبر النموذج.")}
+    {pageIntro(t("يسعدنا لقاؤكِ", "We would love to hear from you"), t("للاستفسارات حول التصاميم أو لمشاركة رأيكِ، اتركي لنا رسالة عبر النموذج.", "For design enquiries or to share a thought, leave us a note using the form."))}
     <section className="v-contact-layout">
-      <div className="v-contact-intro"><h2>حديثٌ على مهل.</h2><p>نقدّر كل رسالة تصلنا. املئي الحقول وسنحتفظ بتفاصيلكِ في هذه المعاينة فقط.</p><p className="v-form-note">تنويه: هذا نموذج تجريبي للواجهة. لا تُرسل الرسائل ولا تُحفظ خارج هذه الصفحة.</p></div>
-      <form className="v-form" onSubmit={event => { event.preventDefault(); setContactNotice("تم التحقق من الحقول. هذه معاينة فقط، لذا لم تُرسل الرسالة."); }}>
-        <label className="v-field">الاسم<input name="name" type="text" placeholder="اسمكِ" required minLength={2} /></label>
-        <label className="v-field">البريد الإلكتروني<input name="email" type="email" placeholder="name@example.com" required /></label>
-        <label className="v-field">رسالتكِ<textarea name="message" placeholder="كيف يمكننا مساعدتكِ؟" rows={5} required minLength={10} /></label>
+      <div className="v-contact-intro"><h2>{t("حديثٌ على مهل.", "A note, at your leisure.")}</h2><p>{t("نقدّر كل رسالة تصلنا. املئي الحقول وسنحتفظ بتفاصيلكِ في هذه المعاينة فقط.", "We appreciate every note. Your details stay in this preview only.")}</p><p className="v-form-note">{t("تنويه: هذا نموذج تجريبي للواجهة. لا تُرسل الرسائل ولا تُحفظ خارج هذه الصفحة.", "Please note: this is a visual prototype. Messages are not sent or stored beyond this page.")}</p></div>
+      <form className="v-form" onSubmit={event => { event.preventDefault(); setContactNotice(t("تم التحقق من الحقول. هذه معاينة فقط، لذا لم تُرسل الرسالة.", "Your details are valid. This is a preview, so your message has not been sent.")); }}>
+        <label className="v-field">{t("الاسم", "Name")}<input name="name" type="text" placeholder={t("اسمكِ", "Your name")} required minLength={2} /></label>
+        <label className="v-field">{t("البريد الإلكتروني", "Email address")}<input name="email" type="email" placeholder="name@example.com" required /></label>
+        <label className="v-field">{t("رسالتكِ", "Your message")}<textarea name="message" placeholder={t("كيف يمكننا مساعدتكِ؟", "How may we help?")} rows={5} required minLength={10} /></label>
         {contactNotice && <p className="v-form-note" role="status">{contactNotice}</p>}
-        <button className="v-btn" type="submit" style={{justifySelf:"start"}}>تحققي من الرسالة <ArrowLeft size={14} /></button>
+        <button className="v-btn" type="submit" style={{justifySelf:"start"}}>{t("تحققي من الرسالة", "Validate message")} <ArrowLeft size={14} /></button>
       </form>
     </section>
   </>;
 
-  return <div className="vera" dir="rtl">
-    <div className="v-topline">توصيل مجاني داخل الكويت للطلبات بقيمة 75 د.ك وأكثر</div>
+  const localizedNav: Record<View, string> = {
+    home: t("الرئيسية", "Home"), shop: t("المتجر", "Shop"), collection: t("مجموعتنا", "Collection"),
+    about: t("من نحن", "Our story"), contact: t("تواصل معنا", "Contact"),
+    favorites: t("المفضلة", "Favourites"),
+  };
+  return <div className="vera" dir={en ? "ltr" : "rtl"} lang={lang} style={{ direction: en ? "ltr" : "rtl" }}>
+    <div className="v-topline">{t("توصيل مجاني داخل الكويت للطلبات بقيمة 75 د.ك وأكثر", "Complimentary delivery in Kuwait on orders over KWD 75")}</div>
     <header className="v-header">
       <div className="v-head-inner">
         <div className="v-head-top">
-          <button className="v-wordmark" onClick={() => go("home")} aria-label="VÉRA الرئيسية">VÉRA<small>Elegance in Every Detail.</small></button>
+          <button className="v-wordmark" onClick={() => go("home")} aria-label={t("VÉRA الرئيسية", "VÉRA home")}>VÉRA<small>Elegance in Every Detail.</small></button>
           <div className="v-tools">
-            <button className="v-iconbtn v-mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
-            <button className="v-iconbtn" onClick={() => go("shop")} aria-label="البحث عن حقيبة"><Search size={19} strokeWidth={1.5} /></button>
-            <button className="v-iconbtn" onClick={() => go("favorites")} aria-label={`المفضلة، ${favorites.length} منتجات`}><Heart size={19} strokeWidth={1.5} />{favorites.length > 0 && <span className="v-badge">{favorites.length}</span>}</button>
-            <button className="v-iconbtn" onClick={() => setCartOpen(true)} aria-label={`حقيبة التسوق، ${cartCount} منتجات`}><ShoppingBag size={19} strokeWidth={1.5} />{cartCount > 0 && <span className="v-badge">{cartCount}</span>}</button>
+            <button className="v-language" style={{border:"1px solid var(--v-line)",background:"transparent",padding:"7px 10px",fontSize:11,cursor:"pointer"}} onClick={() => setLang(en ? "ar" : "en")} aria-label={t("Switch to English", "التبديل إلى العربية")} title={t("Switch to English", "التبديل إلى العربية")}>{en ? "العربية" : "EN"}</button>
+            <button className="v-iconbtn v-mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("إغلاق القائمة", "Close menu") : t("فتح القائمة", "Open menu")}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
+            <button className="v-iconbtn" onClick={() => go("shop")} aria-label={t("البحث عن حقيبة", "Search handbags")}><Search size={19} strokeWidth={1.5} /></button>
+            <button className="v-iconbtn" onClick={() => go("favorites")} aria-label={`${localizedNav.favorites}, ${favorites.length}`}><Heart size={19} strokeWidth={1.5} />{favorites.length > 0 && <span className="v-badge">{favorites.length}</span>}</button>
+            <button className="v-iconbtn" onClick={() => setCartOpen(true)} aria-label={`${t("حقيبة التسوق", "Shopping bag")}, ${cartCount}`}><ShoppingBag size={19} strokeWidth={1.5} />{cartCount > 0 && <span className="v-badge">{cartCount}</span>}</button>
           </div>
         </div>
-        <nav className="v-nav" aria-label="التنقل الرئيسي">{navItems.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => go(item.id)}>{item.label}</button>)}</nav>
-        {menuOpen && <nav className="v-mobile-nav" aria-label="التنقل الرئيسي">{navItems.map(item => <button key={item.id} onClick={() => go(item.id)}>{item.label}</button>)}</nav>}
+        <nav className="v-nav" aria-label={t("التنقل الرئيسي", "Main navigation")}>{navItems.map(item => <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => go(item.id)}>{localizedNav[item.id]}</button>)}</nav>
+        {menuOpen && <nav className="v-mobile-nav" aria-label={t("التنقل الرئيسي", "Main navigation")}>{navItems.map(item => <button key={item.id} onClick={() => go(item.id)}>{localizedNav[item.id]}</button>)}</nav>}
       </div>
     </header>
     <main className="v-main">
@@ -200,26 +211,26 @@ export function Boutique() {
       {view === "collection" && renderCollection()}
       {view === "about" && renderAbout()}
       {view === "contact" && renderContact()}
-      <section className="v-news"><div><h3>لحظات VÉRA</h3><p>اكتشفي تصاميم الدار وأخبارها من هنا، دون روابط خارجية في هذه المعاينة.</p></div><button className="v-btn v-outline" onClick={() => go("collection")}>اكتشفي المجموعة <ArrowLeft size={14} /></button></section>
+      <section className="v-news"><div><h3>{t("لحظات VÉRA", "VÉRA moments")}</h3><p>{t("اكتشفي تصاميم الدار وأخبارها من هنا، دون روابط خارجية في هذه المعاينة.", "Explore the house’s designs and stories here, without external links in this preview.")}</p></div><button className="v-btn v-outline" onClick={() => go("collection")}>{t("اكتشفي المجموعة", "Explore the collection")} <ArrowLeft size={14} /></button></section>
       <footer className="v-footer">
         <div><div className="v-footer-logo">VÉRA</div><div className="v-footer-tag">Elegance in Every Detail.</div></div>
-        <div className="v-footer-nav">{navItems.map(item => <button key={item.id} onClick={() => go(item.id)}>{item.label}</button>)}</div>
-        <div>صُنعت هذه المعاينة بحب · الكويت</div>
+        <div className="v-footer-nav">{navItems.map(item => <button key={item.id} onClick={() => go(item.id)}>{localizedNav[item.id]}</button>)}</div>
+        <div>{t("صُنعت هذه المعاينة بحب · الكويت", "Made with care · Kuwait")}</div>
       </footer>
     </main>
     {cartOpen && <div className="v-drawer-backdrop" onClick={event => { if (event.target === event.currentTarget) setCartOpen(false); }}>
-      <aside className="v-drawer" role="dialog" aria-modal="true" aria-label="حقيبة التسوق">
-        <div className="v-drawer-head"><h2>حقيبتكِ <span style={{font:"12px 'DM Sans'",color:"var(--v-muted)"}}>({cartCount})</span></h2><button className="v-close" onClick={() => setCartOpen(false)} aria-label="إغلاق"><X size={20} /></button></div>
+      <aside className="v-drawer" role="dialog" aria-modal="true" aria-label={t("حقيبة التسوق", "Shopping bag")}>
+        <div className="v-drawer-head"><h2>{t("حقيبتكِ", "Your bag")} <span style={{font:"12px 'DM Sans'",color:"var(--v-muted)"}}>({cartCount})</span></h2><button className="v-close" onClick={() => setCartOpen(false)} aria-label={t("إغلاق", "Close")}><X size={20} /></button></div>
         <div className="v-cart-list">{cart.length ? cart.map(item => {
           const product = products.find(p => p.id === item.id);
           if (!product) return null;
           return <div className="v-cart-row" key={item.id}>
             <img src={product.image} alt={product.name} />
-            <div><h4>{product.name}</h4><small>{money(product.price)}</small><div className="v-qty"><button onClick={() => adjustQuantity(item.id, -1)} aria-label="تقليل الكمية"><Minus size={12} /></button><span>{item.quantity}</span><button onClick={() => adjustQuantity(item.id, 1)} aria-label="زيادة الكمية"><Plus size={12} /></button></div></div>
-            <button className="v-remove" onClick={() => removeFromCart(item.id)} aria-label={`إزالة ${product.name}`}><Trash2 size={15} /></button>
+             <div><h4>{en ? product.nameEn : product.name}</h4><small>{en ? `KWD ${product.price.toFixed(3)}` : money(product.price)}</small><div className="v-qty"><button onClick={() => adjustQuantity(item.id, -1)} aria-label={t("تقليل الكمية", "Decrease quantity")}><Minus size={12} /></button><span>{item.quantity}</span><button onClick={() => adjustQuantity(item.id, 1)} aria-label={t("زيادة الكمية", "Increase quantity")}><Plus size={12} /></button></div></div>
+             <button className="v-remove" onClick={() => removeFromCart(item.id)} aria-label={`${t("إزالة", "Remove")} ${en ? product.nameEn : product.name}`}><Trash2 size={15} /></button>
           </div>;
-        }) : <div className="v-empty" style={{margin:"26px 0"}}><h3>حقيبتكِ بانتظار اختياركِ</h3><p>ابدئي باكتشاف القطع التي تناسبكِ.</p><button className="v-text-btn" onClick={() => { setCartOpen(false); go("shop"); }}>تصفحي الحقائب <ArrowLeft size={14} /></button></div>}</div>
-        {cart.length > 0 && <div className="v-cart-bottom"><div className="v-total-line"><span>الإجمالي</span><strong>{money(total)}</strong></div><button className="v-btn" style={{width:"100%"}} onClick={() => setToast("الدفع وإتمام الطلب غير متاحين في هذه المعاينة.")}>الدفع غير متاح في المعاينة</button><p className="v-cart-disclaimer">معاينة تسوق فقط. لا تتوفر عملية دفع أو إتمام طلب.</p></div>}
+        }) : <div className="v-empty" style={{margin:"26px 0"}}><h3>{t("حقيبتكِ بانتظار اختياركِ", "Your bag awaits")}</h3><p>{t("ابدئي باكتشاف القطع التي تناسبكِ.", "Discover the pieces made for you.")}</p><button className="v-text-btn" onClick={() => { setCartOpen(false); go("shop"); }}>{t("تصفحي الحقائب", "Explore handbags")} <ArrowLeft size={14} /></button></div>}</div>
+        {cart.length > 0 && <div className="v-cart-bottom"><div className="v-total-line"><span>{t("الإجمالي", "Total")}</span><strong>{en ? `KWD ${total.toFixed(3)}` : money(total)}</strong></div><button className="v-btn" style={{width:"100%"}} onClick={() => setToast(t("الدفع وإتمام الطلب غير متاحين في هذه المعاينة.", "Checkout is unavailable in this preview."))}>{t("الدفع غير متاح في المعاينة", "Checkout unavailable in preview")}</button><p className="v-cart-disclaimer">{t("معاينة تسوق فقط. لا تتوفر عملية دفع أو إتمام طلب.", "Shopping preview only. Payment and checkout are unavailable.")}</p></div>}
       </aside>
     </div>}
     {toast && <div className="v-toast" role="status">{toast}</div>}
