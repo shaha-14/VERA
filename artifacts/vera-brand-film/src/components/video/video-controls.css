@@ -1,0 +1,132 @@
+.vera-control-shell {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #f4efe6;
+}
+
+.vera-control-sensor {
+  position: absolute;
+  z-index: 20;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 25%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.vera-control-sensor-fill { flex: 1; }
+
+.vera-control-bar {
+  display: flex;
+  align-items: center;
+  gap: 1.1vmin;
+  padding: 1.25vmin 2vmin;
+  min-height: 8vmin;
+  background: rgba(47,34,28,.82);
+  border-top: 1px solid rgba(231,216,192,.22);
+  color: rgba(248,243,235,.84);
+  backdrop-filter: blur(16px);
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+
+.vera-control-bar.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.vera-control-bar > button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 5vmin;
+  height: 5vmin;
+  padding: 0;
+  border: 0;
+  border-radius: .5vmin;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.vera-control-bar > button:hover,
+.vera-control-bar > button.is-selected {
+  background: rgba(255,255,255,.12);
+  color: #f1d4a1;
+}
+
+.vera-control-bar > button svg {
+  width: 2.6vmin;
+  height: 2.6vmin;
+  stroke-width: 1.55;
+}
+
+.vera-control-divider {
+  width: 1px;
+  height: 4vmin;
+  margin-inline: .3vmin;
+  background: rgba(248,243,235,.2);
+}
+
+.vera-progress-segments {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .48vmin;
+}
+
+.vera-progress-segment {
+  position: relative;
+  height: .75vmin;
+  min-height: 8px;
+  flex: 1;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: rgba(248,243,235,.24);
+  cursor: pointer;
+}
+
+.vera-progress-segment:hover { height: 1.05vmin; }
+
+.vera-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: #e6c998;
+  transition: width .1s linear;
+}
+
+.vera-control-count,
+.vera-control-time {
+  color: rgba(248,243,235,.78);
+  font-size: 1.8vmin;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.vera-control-count i,
+.vera-control-time i {
+  margin-inline: .45em;
+  color: rgba(248,243,235,.38);
+  font-style: normal;
+}
+
+.vera-control-time { min-width: 10.5ch; text-align: right; }
+
+@media (max-width: 700px) {
+  .vera-control-bar { gap: 1.1vmin; padding: 2vmin; min-height: 11vmin; }
+  .vera-control-bar > button { width: 6.7vmin; height: 6.7vmin; }
+  .vera-control-bar > button svg { width: 3.7vmin; height: 3.7vmin; }
+  .vera-control-divider { height: 5vmin; }
+  .vera-control-count, .vera-control-time { font-size: 2.2vmin; }
+}

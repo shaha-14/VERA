@@ -1,0 +1,29 @@
+kind = "video"
+videoAspectRatio = "16:9"
+previewPath = "/"
+title = "VÉRA — إعلان العلامة"
+description = "إعلان قصير للعلامة VÉRA، يعرض الحقائب وسبب الاهتمام بها وشعار العلامة ثم دعوة للتسوق خلال 10 إلى 15 ثانية."
+version = "1.0.0"
+id = "artifacts/vera-brand-film"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22833
+
+[services.development]
+run = "pnpm --filter @workspace/vera-brand-film run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/vera-brand-film", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/vera-brand-film/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22833"
+BASE_PATH = "/"

@@ -1,0 +1,9 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Jh1JM1JxoJN-nQhGffF_w"
+uri = "file://artifacts/vera-brand-film/public/audio/bg_music.mp3"
+type = "audio"
+title = "VÉRA luxury brand-film instrumental bed"
+description = "Generated music: Cinematic minimal piano instrumental score for a 12-second luxury women's handbag brand film. 76 BPM, restrained, intimate, elegant. Warm close-miked felt piano, soft sustained strin…"
