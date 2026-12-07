@@ -4,6 +4,7 @@ import {
   Search, ShoppingBag, Trash2, X,
 } from "lucide-react";
 import "./_group.css";
+import "./Boutique.css";
 
 type View = "home" | "shop" | "collection" | "about" | "contact" | "favorites";
 type Category = "كلاسيكية" | "كتف" | "كبيرة" | "كروس" | "مناسبات";
@@ -109,10 +110,10 @@ export function Boutique() {
     <span className="v-eyebrow">{t("VÉRA · أناقة بتفاصيلها", "VÉRA · ELEGANCE IN EVERY DETAIL")}</span><h1>{title}</h1><p>{description}</p>
   </div>;
   const renderHome = () => <>
-    <section className="v-hero">
+    <section className={`v-hero${en ? " v-hero-en" : " v-hero-ar"}`}>
       <div className="v-hero-copy">
         <span className="v-eyebrow">{t("دار VÉRA · الكويت", "THE HOUSE OF VÉRA · KUWAIT")}</span>
-        <h1 style={{textAlign: en ? "left" : "right"}}>Elegance in<br />Every Detail.<span>{t("تفاصيل تبقى معكِ", "Made to stay with you")}</span></h1>
+        <h1 className="v-hero-brand">VÉRA<span>{t("أناقة في كل تفصيل", "Elegance in Every Detail.")}</span></h1>
         <p className="v-copy">{t("حقائب تُصاغ لترافق أيامكِ الجميلة؛ أناقة هادئة، وحرفية تمنح كل تفصيل مكانه.", "Handbags made for your most beautiful days — quiet elegance, considered craft, and a place for every detail.")}</p>
         <div className="v-hero-actions"><button className="v-btn" onClick={() => go("shop")}>{t("اكتشفي الحقائب", "Discover the bags")} <ArrowLeft size={15} /></button><button className="v-text-btn" onClick={() => go("collection")}>{t("حكاية المجموعة", "The collection story")} <ArrowLeft size={14} /></button></div>
       </div>
@@ -149,7 +150,7 @@ export function Boutique() {
     </section>
     <section className="v-collection-note">
       <div><span className="v-eyebrow">{t("المجموعة كما نراها", "OUR COLLECTION, CONSIDERED")}</span><h2>{en ? <>Elegance in<br />your rhythm.</> : <>أناقة تعرف<br />إيقاعكِ.</>}</h2><p>{t("في هذه المجموعة، تلتقي البنية الواضحة بملمس الجلد اللين. درجات الشوكولاتة والعاجي والرملي تمنح كل قطعة حضوراً طبيعياً، بينما تمنحها التفاصيل المعدنية الهادئة لمسة من الضوء.", "Here, sculptural lines meet supple leather. Chocolate, ivory and sand lend each piece a natural presence; quiet metal details bring a little light.")}</p><p>{t("صُممت كل حقيبة لتنتقل معكِ بين لحظات اليوم بلا تكلف، وتبقى اختياراً تحبين العودة إليه.", "Each bag moves with you through the day, an effortless piece you will return to.")}</p></div>
-      <div className="v-note-mark"><span>Elegance in<br />Every Detail.</span></div>
+       <div className="v-note-mark"><span>{en ? <>Elegance in<br />Every Detail.</> : <>أناقة في<br />كل تفصيل.</>}</span></div>
     </section>
     <section className="v-section"><div className="v-section-head"><div><span className="v-eyebrow">{t("اختاري قصتكِ", "FIND YOUR STORY")}</span><h2>{t("قطع من المجموعة", "Pieces from the collection")}</h2></div></div>{productGrid(products.slice(0, 4))}</section>
   </>;
@@ -191,9 +192,9 @@ export function Boutique() {
     <header className="v-header">
       <div className="v-head-inner">
         <div className="v-head-top">
-          <button className="v-wordmark" onClick={() => go("home")} aria-label={t("VÉRA الرئيسية", "VÉRA home")}>VÉRA<small>Elegance in Every Detail.</small></button>
+          <button className="v-wordmark" onClick={() => go("home")} aria-label={t("الرئيسية", "Home")}>VÉRA<small>{t("أناقة في كل تفصيل", "Elegance in Every Detail.")}</small></button>
           <div className="v-tools">
-            <button className="v-language" style={{border:"1px solid var(--v-line)",background:"transparent",padding:"7px 10px",fontSize:11,cursor:"pointer"}} onClick={() => setLang(en ? "ar" : "en")} aria-label={t("Switch to English", "التبديل إلى العربية")} title={t("Switch to English", "التبديل إلى العربية")}>{en ? "العربية" : "EN"}</button>
+            <button className="v-language" style={{border:"1px solid var(--v-line)",background:"transparent",padding:"7px 10px",fontSize:11,cursor:"pointer"}} onClick={() => setLang(en ? "ar" : "en")} aria-label={t("التبديل إلى الإنجليزية", "Switch to Arabic")} title={t("التبديل إلى الإنجليزية", "Switch to Arabic")}>{en ? "العربية" : "EN"}</button>
             <button className="v-iconbtn v-mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? t("إغلاق القائمة", "Close menu") : t("فتح القائمة", "Open menu")}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
             <button className="v-iconbtn" onClick={() => go("shop")} aria-label={t("البحث عن حقيبة", "Search handbags")}><Search size={19} strokeWidth={1.5} /></button>
             <button className="v-iconbtn" onClick={() => go("favorites")} aria-label={`${localizedNav.favorites}, ${favorites.length}`}><Heart size={19} strokeWidth={1.5} />{favorites.length > 0 && <span className="v-badge">{favorites.length}</span>}</button>
@@ -213,7 +214,7 @@ export function Boutique() {
       {view === "contact" && renderContact()}
       <section className="v-news"><div><h3>{t("لحظات VÉRA", "VÉRA moments")}</h3><p>{t("اكتشفي تصاميم الدار وأخبارها من هنا، دون روابط خارجية في هذه المعاينة.", "Explore the house’s designs and stories here, without external links in this preview.")}</p></div><button className="v-btn v-outline" onClick={() => go("collection")}>{t("اكتشفي المجموعة", "Explore the collection")} <ArrowLeft size={14} /></button></section>
       <footer className="v-footer">
-        <div><div className="v-footer-logo">VÉRA</div><div className="v-footer-tag">Elegance in Every Detail.</div></div>
+        <div><div className="v-footer-logo">VÉRA</div><div className="v-footer-tag">{t("أناقة في كل تفصيل", "Elegance in Every Detail.")}</div></div>
         <div className="v-footer-nav">{navItems.map(item => <button key={item.id} onClick={() => go(item.id)}>{localizedNav[item.id]}</button>)}</div>
         <div>{t("صُنعت هذه المعاينة بحب · الكويت", "Made with care · Kuwait")}</div>
       </footer>

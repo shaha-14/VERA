@@ -1,0 +1,61 @@
+.vera .v-hero {
+  min-height: min(730px, 76vw);
+}
+
+.vera .v-hero-copy {
+  padding: 48px clamp(28px, 5.6vw, 82px);
+}
+
+.vera .v-hero h1.v-hero-brand {
+  font: 400 clamp(76px, 11vw, 154px)/.88 'Playfair Display', serif;
+  letter-spacing: .025em;
+  text-align: inherit;
+  direction: ltr;
+  margin: 32px 0 30px;
+  white-space: nowrap;
+}
+
+.vera .v-hero-brand span {
+  display: block;
+  margin-top: 24px;
+  color: #947c60;
+  font: italic 400 clamp(19px, 2vw, 28px)/1.35 'Playfair Display', 'Readex Pro', serif;
+  letter-spacing: .015em;
+  white-space: normal;
+}
+
+.vera[lang="ar"] .v-hero-brand span {
+  font: 400 clamp(20px, 2vw, 28px)/1.7 'Readex Pro', sans-serif;
+  letter-spacing: 0;
+}
+
+.vera[lang="ar"] .v-footer-tag {
+  direction: rtl;
+  text-align: right;
+  font-family: 'Readex Pro', sans-serif;
+  letter-spacing: 0;
+}
+
+.vera[lang="en"] .v-footer-tag {
+  direction: ltr;
+  text-align: left;
+}
+
+.vera[lang="en"] .v-language {
+  letter-spacing: .04em;
+}
+
+@media (max-width: 700px) {
+  .vera .v-hero {
+    min-height: auto;
+  }
+
+  .vera .v-hero-copy {
+    padding: 42px 24px 38px;
+  }
+
+  .vera .v-hero h1.v-hero-brand {
+    font-size: clamp(70px, 19vw, 126px);
+    margin: 25px 0 23px;
+  }
+}
