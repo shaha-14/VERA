@@ -1,6 +1,6 @@
 kind = "video"
 videoAspectRatio = "16:9"
-previewPath = "/"
+previewPath = "/vera-brand-film/"
 title = "VÉRA — إعلان العلامة"
 description = "إعلان قصير للعلامة VÉRA، يعرض الحقائب وسبب الاهتمام بها وشعار العلامة ثم دعوة للتسوق خلال 10 إلى 15 ثانية."
 version = "1.0.0"
@@ -9,7 +9,7 @@ router = "path"
 
 [[services]]
 name = "web"
-paths = [ "/" ]
+paths = [ "/vera-brand-film" ]
 localPort = 22833
 
 [services.development]
@@ -26,4 +26,4 @@ to = "/index.html"
 
 [services.env]
 PORT = "22833"
-BASE_PATH = "/"
+BASE_PATH = "/vera-brand-film/"

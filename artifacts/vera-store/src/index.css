@@ -1,0 +1,16 @@
+@import 'tailwindcss';
+
+:root {
+  --background: 38 34% 94%;
+  --foreground: 16 30% 17%;
+  --border: 34 23% 83%;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #f6f2eb;
+  color: #38251e;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
