@@ -1,42 +1,27 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useRoute } from "wouter";
 import {
-  ArrowLeft, Heart, Menu, Minus, Plus,
+  ArrowLeft, ArrowRight, ChevronDown, Heart, Menu, Minus, Plus,
   Search, ShoppingBag, Trash2, X,
 } from "lucide-react";
+import { useGetExchangeRates } from "@workspace/api-client-react";
+import {
+  products,
+  SUPPORTED_CURRENCIES,
+  formatPrice,
+  type Category,
+  type CurrencyCode,
+  type Product,
+} from "../data/products";
+import { ShoppingAssistant } from "../components/ShoppingAssistant";
 import "../styles/vera-group.css";
 import "../styles/vera-boutique.css";
+import "../styles/vera-features.css";
 
 type View = "home" | "shop" | "collection" | "about" | "contact" | "favorites";
-type Category = "كلاسيكية" | "كتف" | "كبيرة" | "كروس" | "مناسبات";
-type Product = {
-  id: number;
-  name: string;
-  nameEn: string;
-  category: Category;
-  categoryEn: string;
-  price: number;
-  image: string;
-  note: string;
-  noteEn: string;
-  label?: string;
-  labelEn?: string;
-  best?: boolean;
-  newest?: boolean;
-};
 type CartItem = { id: number; quantity: number };
 
 const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`;
-
-const products: Product[] = [
-  { id: 1, name: "حقيبة إليان الكلاسيكية", nameEn: "Éliane Classic Bag", category: "كلاسيكية", categoryEn: "Classic", price: 189, image: img("vera-product-1.jpg"), note: "جلد طبيعي · بني كونياك", noteEn: "Genuine leather · cognac", label: "الأكثر طلباً", labelEn: "Bestseller", best: true },
-  { id: 2, name: "حقيبة لورين للكتف", nameEn: "Laurène Shoulder Bag", category: "كتف", categoryEn: "Shoulder", price: 164, image: img("vera-product-2.jpg"), note: "جلد ناعم · تاوب دافئ", noteEn: "Supple leather · warm taupe", best: true },
-  { id: 3, name: "حقيبة ماريسا الكبيرة", nameEn: "Marisa Everyday Tote", category: "كبيرة", categoryEn: "Tote", price: 215, image: img("vera-product-3.jpg"), note: "جلد عاجي · مساحة رحبة", noteEn: "Ivory leather · generous interior", label: "جديد", labelEn: "New", newest: true },
-  { id: 4, name: "حقيبة نوا كروس", nameEn: "Noa Crossbody", category: "كروس", categoryEn: "Crossbody", price: 142, image: img("vera-product-4.jpg"), note: "جلد أسود · لمسات ذهبية", noteEn: "Black leather · soft gold details", best: true },
-  { id: 5, name: "حقيبة سيلين للمساء", nameEn: "Céline Evening Clutch", category: "مناسبات", categoryEn: "Occasion", price: 128, image: img("vera-product-5.jpg"), note: "ساتان شامبانيا · إصدار محدود", noteEn: "Champagne satin · limited edition", label: "جديد", labelEn: "New", newest: true },
-  { id: 6, name: "حقيبة أماليا السرجية", nameEn: "Amalia Saddle Bag", category: "كتف", categoryEn: "Shoulder", price: 176, image: img("vera-product-6.jpg"), note: "جلد شوكولاتة · تصميم منحوت", noteEn: "Chocolate leather · sculpted silhouette", newest: true },
-  { id: 7, name: "حقيبة إيزابيل الصغيرة", nameEn: "Isabelle Mini Crossbody", category: "كروس", categoryEn: "Crossbody", price: 139, image: img("vera-product-7.jpg"), note: "جلد عاجي · خفيفة وعملية", noteEn: "Ivory leather · light and considered" },
-  { id: 8, name: "حقيبة أودري للمناسبات", nameEn: "Audrey Evening Bag", category: "مناسبات", categoryEn: "Occasion", price: 151, image: img("vera-product-8.jpg"), note: "مخمل أسود · لمسة مسائية", noteEn: "Black velvet · an evening finish" },
-];
 
 const categories: (Category | "الكل")[] = ["الكل", "كلاسيكية", "كتف", "كبيرة", "كروس", "مناسبات"];
 const navItems: { id: View; label: string }[] = [
@@ -47,7 +32,6 @@ const navItems: { id: View; label: string }[] = [
   { id: "contact", label: "تواصل معنا" },
 ];
 
-const money = (amount: number) => `${amount.toFixed(3)} د.ك`;
 const loadList = <T,>(key: string, fallback: T): T => {
   try {
     const value = localStorage.getItem(key);
@@ -56,6 +40,7 @@ const loadList = <T,>(key: string, fallback: T): T => {
     return fallback;
   }
 };
+
 const loadLanguage = (): "ar" | "en" => {
   try {
     return localStorage.getItem("vera-language") === "en" ? "en" : "ar";
@@ -64,52 +49,124 @@ const loadLanguage = (): "ar" | "en" => {
   }
 };
 
-function ProductCard({ product, isFavorite, onFavorite, onAdd, lang }: {
+const loadCurrency = (): CurrencyCode => {
+  try {
+    const saved = localStorage.getItem("vera-currency") as CurrencyCode | null;
+    return saved && SUPPORTED_CURRENCIES.includes(saved) ? saved : "KWD";
+  } catch {
+    return "KWD";
+  }
+};
+
+function ProductCard({
+  product,
+  isFavorite,
+  onFavorite,
+  onAdd,
+  onOpenProduct,
+  lang,
+  currency,
+  rates,
+}: {
   product: Product;
   isFavorite: boolean;
   onFavorite: () => void;
   onAdd: () => void;
+  onOpenProduct: (id: number) => void;
   lang: "ar" | "en";
+  currency: CurrencyCode;
+  rates?: Record<CurrencyCode, number>;
 }) {
   const name = lang === "en" ? product.nameEn : product.name;
+  const href = `${import.meta.env.BASE_URL}product/${product.id}`;
+
   return (
     <article className="v-card">
       <div className="v-card-image">
-        <img src={product.image} alt={lang === "en" ? `${name}, VÉRA handbag` : name} loading="lazy" />
+        <a
+          href={href}
+          className="v-card-link"
+          style={{ width: "100%", height: "100%" }}
+          onClick={(event) => {
+            event.preventDefault();
+            onOpenProduct(product.id);
+          }}
+        >
+          <img src={product.image} alt={lang === "en" ? `${name}, VÉRA handbag` : name} loading="lazy" />
+        </a>
         {product.label && <span className="v-product-tag">{lang === "en" ? product.labelEn : product.label}</span>}
         <button
           className={`v-fav${isFavorite ? " selected" : ""}`}
           onClick={onFavorite}
-          aria-label={isFavorite ? (lang === "en" ? "Remove from favourites" : "إزالة من المفضلة") : (lang === "en" ? "Add to favourites" : "إضافة إلى المفضلة")}
+          aria-label={
+            isFavorite
+              ? lang === "en" ? "Remove from favourites" : "إزالة من المفضلة"
+              : lang === "en" ? "Add to favourites" : "إضافة إلى المفضلة"
+          }
         >
           <Heart size={17} strokeWidth={1.5} fill={isFavorite ? "currentColor" : "none"} />
         </button>
       </div>
       <div className="v-card-meta">
         <div>
-          <h3 className="v-card-title">{name}</h3>
+          <a
+            href={href}
+            className="v-card-link"
+            onClick={(event) => {
+              event.preventDefault();
+              onOpenProduct(product.id);
+            }}
+          >
+            <h3 className="v-card-title">{name}</h3>
+          </a>
           <div className="v-card-sub">{lang === "en" ? product.noteEn : product.note}</div>
         </div>
-        <span className="v-price">{lang === "en" ? `KWD ${product.price.toFixed(3)}` : money(product.price)}</span>
+        <span className="v-price">{formatPrice(product.price, currency, rates, lang)}</span>
       </div>
-      <button className="v-add" onClick={onAdd}>{lang === "en" ? "Add to bag" : "أضيفي إلى الحقيبة"}</button>
+      <button className="v-add" onClick={onAdd}>
+        {lang === "en" ? "Add to bag" : "أضيفي إلى الحقيبة"}
+      </button>
     </article>
   );
 }
 
 export function Boutique() {
+  const [, setLocation] = useLocation();
+  const [isProductRoute, productParams] = useRoute("/product/:id");
+  const selectedProductId = isProductRoute ? Number(productParams?.id) : null;
+  const selectedProduct = selectedProductId
+    ? products.find((p) => p.id === selectedProductId) ?? null
+    : null;
+
   const [lang, setLang] = useState<"ar" | "en">(loadLanguage);
+  const [currency, setCurrency] = useState<CurrencyCode>(loadCurrency);
   const en = lang === "en";
   const t = (ar: string, english: string) => (en ? english : ar);
+
   const [view, setView] = useState<View>("home");
   const [category, setCategory] = useState<Category | "الكل">("الكل");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartItem[]>(() => loadList<CartItem[]>("vera-cart", []));
   const [favorites, setFavorites] = useState<number[]>(() => loadList<number[]>("vera-favorites", []));
   const [cartOpen, setCartOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [contactNotice, setContactNotice] = useState("");
+
+  const {
+    data: ratesData,
+    isLoading: ratesLoading,
+    isError: ratesError,
+    refetch: refetchRates,
+  } = useGetExchangeRates({
+    query: {
+      staleTime: 15 * 60 * 1000,
+      retry: 1,
+    },
+  });
+
+  const rates = ratesData?.rates as Record<CurrencyCode, number> | undefined;
 
   useEffect(() => {
     try { localStorage.setItem("vera-cart", JSON.stringify(cart)); } catch {}
@@ -124,23 +181,31 @@ export function Boutique() {
     document.title = en ? "VÉRA — Elegance in Every Detail." : "VÉRA — أناقة في كل تفصيل";
   }, [en, lang]);
   useEffect(() => {
+    try { localStorage.setItem("vera-currency", currency); } catch {}
+  }, [currency]);
+  useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 2600);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => sum + (products.find(p => p.id === item.id)?.price ?? 0) * item.quantity, 0);
+  const total = cart.reduce(
+    (sum, item) => sum + (products.find((p) => p.id === item.id)?.price ?? 0) * item.quantity,
+    0,
+  );
+
   const visibleProducts = useMemo(() => {
-    const source = view === "favorites" ? products.filter(p => favorites.includes(p.id)) : products;
+    const source = view === "favorites" ? products.filter((p) => favorites.includes(p.id)) : products;
     return source.filter(
-      p =>
+      (p) =>
         (category === "الكل" || p.category === category) &&
-        `${p.name} ${p.nameEn}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())
+        `${p.name} ${p.nameEn}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
     );
   }, [category, favorites, query, view]);
 
   const go = (next: View) => {
+    if (isProductRoute) setLocation("/");
     setView(next);
     setMenuOpen(false);
     setQuery("");
@@ -148,38 +213,59 @@ export function Boutique() {
     setContactNotice("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const openProduct = (id: number) => {
+    setMenuOpen(false);
+    setLocation(`/product/${id}`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const addToCart = (id: number) => {
-    setCart(current => {
-      const found = current.find(item => item.id === id);
+    setCart((current) => {
+      const found = current.find((item) => item.id === id);
       return found
-        ? current.map(item => (item.id === id ? { ...item, quantity: item.quantity + 1 } : item))
+        ? current.map((item) => (item.id === id ? { ...item, quantity: item.quantity + 1 } : item))
         : [...current, { id, quantity: 1 }];
     });
-    const product = products.find(p => p.id === id);
-    setToast(en ? `${product?.nameEn ?? "Bag"} added to your bag` : `أضيفت «${product?.name ?? "الحقيبة"}» إلى حقيبتك`);
-  };
-  const adjustQuantity = (id: number, amount: number) =>
-    setCart(current =>
-      current
-        .map(item => (item.id === id ? { ...item, quantity: item.quantity + amount } : item))
-        .filter(item => item.quantity > 0)
+    const product = products.find((p) => p.id === id);
+    setToast(
+      en
+        ? `${product?.nameEn ?? "Bag"} added to your bag`
+        : `أضيفت «${product?.name ?? "الحقيبة"}» إلى حقيبتك`,
     );
-  const removeFromCart = (id: number) => setCart(current => current.filter(item => item.id !== id));
+  };
+
+  const adjustQuantity = (id: number, amount: number) =>
+    setCart((current) =>
+      current
+        .map((item) => (item.id === id ? { ...item, quantity: item.quantity + amount } : item))
+        .filter((item) => item.quantity > 0),
+    );
+
+  const removeFromCart = (id: number) =>
+    setCart((current) => current.filter((item) => item.id !== id));
+
   const toggleFavorite = (id: number) =>
-    setFavorites(current => (current.includes(id) ? current.filter(value => value !== id) : [...current, id]));
-  const featured = products.filter(p => p.best);
-  const latest = products.filter(p => p.newest);
+    setFavorites((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    );
+
+  const featured = products.filter((p) => p.best);
+  const latest = products.filter((p) => p.newest);
 
   const productGrid = (items: Product[]) => (
     <div className="v-card-grid">
-      {items.map(product => (
+      {items.map((product) => (
         <ProductCard
           key={product.id}
           product={product}
           lang={lang}
+          currency={currency}
+          rates={rates}
           isFavorite={favorites.includes(product.id)}
           onFavorite={() => toggleFavorite(product.id)}
           onAdd={() => addToCart(product.id)}
+          onOpenProduct={openProduct}
         />
       ))}
     </div>
@@ -193,6 +279,81 @@ export function Boutique() {
     </div>
   );
 
+  const renderProductDetail = (product: Product) => {
+    const name = en ? product.nameEn : product.name;
+    const isFav = favorites.includes(product.id);
+    const related = products.filter((p) => p.id !== product.id).slice(0, 4);
+
+    return (
+      <>
+        <div className="v-product-back">
+          <button className="v-text-btn" onClick={() => go("shop")}>
+            {en ? <ArrowLeft size={14} /> : <ArrowRight size={14} />}
+            {t("العودة إلى المتجر", "Back to boutique")}
+          </button>
+        </div>
+        <section className="v-product-detail">
+          <div className="v-product-gallery">
+            <img src={product.image} alt={name} />
+            {product.label && (
+              <span className="v-product-tag">{en ? product.labelEn : product.label}</span>
+            )}
+          </div>
+          <div className="v-product-info">
+            <span className="v-eyebrow">
+              {en ? product.categoryEn.toUpperCase() : product.category}
+            </span>
+            <h1>{name}</h1>
+            <div className="v-product-detail-price">
+              {formatPrice(product.price, currency, rates, lang)}
+            </div>
+            <p className="v-product-desc">
+              {en ? product.descriptionEn : product.description}
+            </p>
+            <div className="v-product-specs">
+              <div className="v-product-spec-row">
+                <span>{t("الخامة واللون", "Material & finish")}</span>
+                <strong>{en ? product.noteEn : product.note}</strong>
+              </div>
+              <div className="v-product-spec-row">
+                <span>{t("الأبعاد", "Dimensions")}</span>
+                <strong>{en ? product.dimensionsEn : product.dimensions}</strong>
+              </div>
+              <div className="v-product-spec-row">
+                <span>{t("الفئة", "Category")}</span>
+                <strong>{en ? product.categoryEn : product.category}</strong>
+              </div>
+            </div>
+            <div className="v-product-actions">
+              <button className="v-btn" onClick={() => addToCart(product.id)}>
+                <ShoppingBag size={15} />
+                {t("أضيفي إلى الحقيبة", "Add to bag")}
+              </button>
+              <button
+                className="v-btn v-outline"
+                onClick={() => toggleFavorite(product.id)}
+              >
+                <Heart size={15} fill={isFav ? "currentColor" : "none"} />
+                {isFav
+                  ? t("في المفضلة", "Saved in favourites")
+                  : t("أضيفي إلى المفضلة", "Save to favourites")}
+              </button>
+            </div>
+          </div>
+        </section>
+        <section className="v-section">
+          <div className="v-section-head">
+            <div>
+              <span className="v-eyebrow">{t("اختيارات مشابهة", "YOU MAY ALSO LIKE")}</span>
+              <h2>{t("قطع أخرى من VÉRA", "More from VÉRA")}</h2>
+            </div>
+          </div>
+          {productGrid(related)}
+        </section>
+      </>
+    );
+  };
+
   const renderHome = () => (
     <>
       <section className={`v-hero${en ? " v-hero-en" : " v-hero-ar"}`}>
@@ -204,7 +365,7 @@ export function Boutique() {
           <p className="v-copy">
             {t(
               "حقائب تُصاغ لترافق أيامكِ الجميلة؛ أناقة هادئة، وحرفية تمنح كل تفصيل مكانه.",
-              "Handbags made for your most beautiful days — quiet elegance, considered craft, and a place for every detail."
+              "Handbags made for your most beautiful days — quiet elegance, considered craft, and a place for every detail.",
             )}
           </p>
           <div className="v-hero-actions">
@@ -250,7 +411,7 @@ export function Boutique() {
           <p>
             {t(
               "من صباحٍ يبدأ على مهل إلى أمسية لا تُنسى، نصمم قطعاً تمنح الإطلالة ثقة هادئة وتحمل أساسيات يومكِ برشاقة.",
-              "From a slow morning to an unforgettable evening, each piece brings quiet confidence and carries the essentials with ease."
+              "From a slow morning to an unforgettable evening, each piece brings quiet confidence and carries the essentials with ease.",
             )}
           </p>
           <button className="v-text-btn" onClick={() => go("about")}>
@@ -276,7 +437,7 @@ export function Boutique() {
         <blockquote>
           {t(
             "“لا تحتاج الأناقة إلى أن ترفع صوتها؛ يكفي أن تتقن التفاصيل.”",
-            "“Elegance need not raise its voice; it only needs to get the details right.”"
+            "“Elegance need not raise its voice; it only needs to get the details right.”",
           )}
         </blockquote>
         <button className="v-text-btn" onClick={() => go("collection")}>
@@ -292,11 +453,11 @@ export function Boutique() {
         favoriteMode ? t("قائمة المفضلة", "Your favourites") : t("حقائب الدار", "The handbag collection"),
         favoriteMode
           ? t("قطع اخترتِ الاحتفاظ بها هنا، لتعودي إليها متى شئتِ.", "Pieces you have saved, ready whenever you are.")
-          : t("اختاري رفيقتكِ القادمة من تصاميم VÉRA المصنوعة بعناية لترافق إيقاع يومكِ.", "Find your next everyday companion among VÉRA’s thoughtfully made designs.")
+          : t("اختاري رفيقتكِ القادمة من تصاميم VÉRA المصنوعة بعناية لترافق إيقاع يومكِ.", "Find your next everyday companion among VÉRA’s thoughtfully made designs."),
       )}
       <div className="v-filterbar">
         <div className="v-filters">
-          {categories.map(item => (
+          {categories.map((item) => (
             <button
               key={item}
               className={`v-filter${category === item ? " active" : ""}`}
@@ -312,7 +473,7 @@ export function Boutique() {
           <Search size={15} />
           <input
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={(e) => setQuery(e.target.value)}
             placeholder={t("ابحثي عن حقيبتكِ", "Search handbags")}
             aria-label={t("ابحثي عن حقيبة بالاسم", "Search bags by name")}
           />
@@ -359,7 +520,7 @@ export function Boutique() {
           <p>
             {t(
               "مجموعة تستلهم إيقاع المرأة العصرية في الكويت؛ ألوانٌ من الحجر والجلد، وخطوطٌ أنثوية تعرف كيف تجمع بين الحضور وسهولة الحركة.",
-              "Inspired by the rhythm of the modern woman in Kuwait: tones of stone and leather, and feminine silhouettes that balance presence with ease."
+              "Inspired by the rhythm of the modern woman in Kuwait: tones of stone and leather, and feminine silhouettes that balance presence with ease.",
             )}
           </p>
           <button className="v-btn" style={{ alignSelf: "flex-start", marginTop: 14 }} onClick={() => go("shop")}>
@@ -375,13 +536,13 @@ export function Boutique() {
           <p>
             {t(
               "في هذه المجموعة، تلتقي البنية الواضحة بملمس الجلد اللين. درجات الشوكولاتة والعاجي والرملي تمنح كل قطعة حضوراً طبيعياً، بينما تمنحها التفاصيل المعدنية الهادئة لمسة من الضوء.",
-              "Here, sculptural lines meet supple leather. Chocolate, ivory and sand lend each piece a natural presence; quiet metal details bring a little light."
+              "Here, sculptural lines meet supple leather. Chocolate, ivory and sand lend each piece a natural presence; quiet metal details bring a little light.",
             )}
           </p>
           <p>
             {t(
               "صُممت كل حقيبة لتنتقل معكِ بين لحظات اليوم بلا تكلف، وتبقى اختياراً تحبين العودة إليه.",
-              "Each bag moves with you through the day, an effortless piece you will return to."
+              "Each bag moves with you through the day, an effortless piece you will return to.",
             )}
           </p>
         </div>
@@ -414,7 +575,7 @@ export function Boutique() {
           <p>
             {t(
               "VÉRA دار حقائب نسائية تستلهم هدوء الحرفية الأوروبية وتعيد قراءته بروح المرأة المعاصرة في الكويت.",
-              "VÉRA is a house of handbags inspired by the quiet craft of Europe, reimagined for the modern woman in Kuwait."
+              "VÉRA is a house of handbags inspired by the quiet craft of Europe, reimagined for the modern woman in Kuwait.",
             )}
           </p>
         </div>
@@ -425,7 +586,7 @@ export function Boutique() {
         <p>
           {t(
             "نؤمن بأن الحقيبة الجميلة ليست تفصيلاً عابراً؛ إنها رفيقة يومية تجمع بين التصميم الأنيق والعملية الصادقة. لذلك نختار خطوطاً واضحة، خامات ذات ملمس غني، ومساحات مدروسة لترافق تفاصيل الحياة الحقيقية. نبحث عن التوازن بين ما هو خالد وما هو جديد، ونترك للمرأة أن تمنح كل قطعة حكايتها الخاصة.",
-            "We believe a beautiful handbag is more than an accessory — it is an everyday companion where considered design meets genuine function. We choose clear lines, rich textures and thoughtful proportions for real life. Balancing the timeless with the new, we leave room for every woman to make each piece her own."
+            "We believe a beautiful handbag is more than an accessory — it is an everyday companion where considered design meets genuine function. We choose clear lines, rich textures and thoughtful proportions for real life. Balancing the timeless with the new, we leave room for every woman to make each piece her own.",
           )}
         </p>
       </section>
@@ -450,7 +611,7 @@ export function Boutique() {
     <>
       {pageIntro(
         t("يسعدنا لقاؤكِ", "We would love to hear from you"),
-        t("للاستفسارات حول التصاميم أو لمشاركة رأيكِ، اتركي لنا رسالة عبر النموذج.", "For design enquiries or to share a thought, leave us a note using the form.")
+        t("للاستفسارات حول التصاميم أو لمشاركة رأيكِ، اتركي لنا رسالة عبر النموذج.", "For design enquiries or to share a thought, leave us a note using the form."),
       )}
       <section className="v-contact-layout">
         <div className="v-contact-intro">
@@ -459,19 +620,19 @@ export function Boutique() {
           <p className="v-form-note">
             {t(
               "تنويه: هذا نموذج تفاعلي للعرض فقط؛ لا تُرسل الرسائل عبر البريد الإلكتروني.",
-              "Please note: this is an interactive showcase form; messages are not sent by email."
+              "Please note: this is an interactive showcase form; messages are not sent by email.",
             )}
           </p>
         </div>
         <form
           className="v-form"
-          onSubmit={event => {
+          onSubmit={(event) => {
             event.preventDefault();
             setContactNotice(
               t(
                 "تم التحقق من بيانات رسالتكِ بنجاح. (هذا نموذج عرض تفاعلي ولا يُرسل بريداً فعلياً.)",
-                "Your message details are valid. (This is an interactive showcase and does not send email.)"
-              )
+                "Your message details are valid. (This is an interactive showcase and does not send email.)",
+              ),
             );
           }}
         >
@@ -508,8 +669,26 @@ export function Boutique() {
   return (
     <div className="vera" dir={en ? "ltr" : "rtl"} lang={lang} style={{ direction: en ? "ltr" : "rtl" }}>
       <div className="v-topline">
-        {t("توصيل مجاني داخل الكويت للطلبات بقيمة 75 د.ك وأكثر", "Complimentary delivery in Kuwait on orders over KWD 75")}
+        {t(
+          `توصيل مجاني داخل الكويت للطلبات بقيمة ${formatPrice(75, currency, rates, lang)} وأكثر`,
+          `Complimentary delivery in Kuwait on orders over ${formatPrice(75, currency, rates, lang)}`,
+        )}
       </div>
+
+      {ratesError && currency !== "KWD" && (
+        <div className="v-rate-banner" role="alert">
+          <span>
+            {t(
+              "تعذر الاتصال بخدمة أسعار الصرف حالياً؛ يتم عرض الأسعار بالدينار الكويتي (KWD).",
+              "Unable to reach the exchange rate service right now; displaying prices in KWD.",
+            )}
+          </span>
+          <button type="button" onClick={() => void refetchRates()}>
+            {t("إعادة المحاولة", "Retry")}
+          </button>
+        </div>
+      )}
+
       <header className="v-header">
         <div className="v-head-inner">
           <div className="v-head-top">
@@ -517,6 +696,22 @@ export function Boutique() {
               VÉRA<small>{t("أناقة في كل تفصيل", "Elegance in Every Detail.")}</small>
             </button>
             <div className="v-tools">
+              <div className="v-currency-wrap">
+                <select
+                  className="v-currency-select"
+                  value={currency}
+                  onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                  aria-label={t("اختيار العملة", "Select currency")}
+                  disabled={ratesLoading && currency === "KWD" ? false : false}
+                >
+                  {SUPPORTED_CURRENCIES.map((code) => (
+                    <option key={code} value={code}>
+                      {code}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={12} className="v-currency-chevron" />
+              </div>
               <button
                 className="v-language"
                 style={{ border: "1px solid var(--v-line)", background: "transparent", padding: "7px 10px", fontSize: 11, cursor: "pointer" }}
@@ -547,15 +742,19 @@ export function Boutique() {
             </div>
           </div>
           <nav className="v-nav" aria-label={t("التنقل الرئيسي", "Main navigation")}>
-            {navItems.map(item => (
-              <button key={item.id} className={view === item.id ? "active" : ""} onClick={() => go(item.id)}>
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                className={!selectedProduct && view === item.id ? "active" : ""}
+                onClick={() => go(item.id)}
+              >
                 {localizedNav[item.id]}
               </button>
             ))}
           </nav>
           {menuOpen && (
             <nav className="v-mobile-nav" aria-label={t("التنقل الرئيسي", "Main navigation")}>
-              {navItems.map(item => (
+              {navItems.map((item) => (
                 <button key={item.id} onClick={() => go(item.id)}>
                   {localizedNav[item.id]}
                 </button>
@@ -565,12 +764,18 @@ export function Boutique() {
         </div>
       </header>
       <main className="v-main">
-        {view === "home" && renderHome()}
-        {view === "shop" && renderShop()}
-        {view === "favorites" && renderShop(true)}
-        {view === "collection" && renderCollection()}
-        {view === "about" && renderAbout()}
-        {view === "contact" && renderContact()}
+        {selectedProduct ? (
+          renderProductDetail(selectedProduct)
+        ) : (
+          <>
+            {view === "home" && renderHome()}
+            {view === "shop" && renderShop()}
+            {view === "favorites" && renderShop(true)}
+            {view === "collection" && renderCollection()}
+            {view === "about" && renderAbout()}
+            {view === "contact" && renderContact()}
+          </>
+        )}
         <section className="v-news">
           <div>
             <h3>{t("لحظات VÉRA", "VÉRA moments")}</h3>
@@ -586,7 +791,7 @@ export function Boutique() {
             <div className="v-footer-tag">{t("أناقة في كل تفصيل", "Elegance in Every Detail.")}</div>
           </div>
           <div className="v-footer-nav">
-            {navItems.map(item => (
+            {navItems.map((item) => (
               <button key={item.id} onClick={() => go(item.id)}>
                 {localizedNav[item.id]}
               </button>
@@ -595,10 +800,21 @@ export function Boutique() {
           <div>{t("صُنعت بعناية · الكويت", "Made with care · Kuwait")}</div>
         </footer>
       </main>
+
+      <ShoppingAssistant
+        open={assistantOpen}
+        onOpenChange={setAssistantOpen}
+        lang={lang}
+        currency={currency}
+        rates={rates}
+        onAddToCart={addToCart}
+        onSelectProduct={openProduct}
+      />
+
       {cartOpen && (
         <div
           className="v-drawer-backdrop"
-          onClick={event => {
+          onClick={(event) => {
             if (event.target === event.currentTarget) setCartOpen(false);
           }}
         >
@@ -614,15 +830,15 @@ export function Boutique() {
             </div>
             <div className="v-cart-list">
               {cart.length ? (
-                cart.map(item => {
-                  const product = products.find(p => p.id === item.id);
+                cart.map((item) => {
+                  const product = products.find((p) => p.id === item.id);
                   if (!product) return null;
                   return (
                     <div className="v-cart-row" key={item.id}>
                       <img src={product.image} alt={en ? product.nameEn : product.name} />
                       <div>
                         <h4>{en ? product.nameEn : product.name}</h4>
-                        <small>{en ? `KWD ${product.price.toFixed(3)}` : money(product.price)}</small>
+                        <small>{formatPrice(product.price, currency, rates, lang)}</small>
                         <div className="v-qty">
                           <button onClick={() => adjustQuantity(item.id, -1)} aria-label={t("تقليل الكمية", "Decrease quantity")}>
                             <Minus size={12} />
@@ -663,7 +879,7 @@ export function Boutique() {
               <div className="v-cart-bottom">
                 <div className="v-total-line">
                   <span>{t("الإجمالي", "Total")}</span>
-                  <strong>{en ? `KWD ${total.toFixed(3)}` : money(total)}</strong>
+                  <strong>{formatPrice(total, currency, rates, lang)}</strong>
                 </div>
                 <button
                   className="v-btn"
@@ -672,8 +888,8 @@ export function Boutique() {
                     setToast(
                       t(
                         "الدفع الإلكتروني غير مفعّل في هذا العرض التعريفي.",
-                        "Online checkout is not enabled in this showcase."
-                      )
+                        "Online checkout is not enabled in this showcase.",
+                      ),
                     )
                   }
                 >

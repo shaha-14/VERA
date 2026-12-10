@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: store
+    description: VÉRA store exchange rates and AI shopping assistant
 paths:
   /healthz:
     get:
@@ -24,6 +26,68 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /exchange-rates:
+    get:
+      operationId: getExchangeRates
+      tags: [store]
+      summary: Get live KWD exchange rates
+      description: Fetches live exchange rates from KWD to supported store currencies via Public Exchange Rate API
+      responses:
+        "200":
+          description: Live exchange rates
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExchangeRatesResponse"
+        "502":
+          description: Exchange rate service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /assistant/recommend:
+    post:
+      operationId: recommendHandbags
+      tags: [store]
+      summary: AI Shopping Assistant recommendation
+      description: Uses OpenRouter API to recommend real VÉRA handbags based on customer budget, style, and occasion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantRequest"
+      responses:
+        "200":
+          description: Assistant response and matching product IDs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantResponse"
+        "400":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Upstream OpenRouter authentication error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: Upstream OpenRouter rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Assistant service unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +97,90 @@ components:
           type: string
       required:
         - status
-
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: integer
+      required:
+        - error
+    ExchangeRatesMap:
+      type: object
+      properties:
+        KWD:
+          type: number
+        USD:
+          type: number
+        EUR:
+          type: number
+        GBP:
+          type: number
+        SAR:
+          type: number
+        AED:
+          type: number
+      required:
+        - KWD
+        - USD
+        - EUR
+        - GBP
+        - SAR
+        - AED
+    ExchangeRatesResponse:
+      type: object
+      properties:
+        base:
+          type: string
+        rates:
+          $ref: "#/components/schemas/ExchangeRatesMap"
+        updatedAt:
+          type: string
+      required:
+        - base
+        - rates
+        - updatedAt
+    AssistantMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+          minLength: 1
+      required:
+        - role
+        - content
+    AssistantRequest:
+      type: object
+      properties:
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/AssistantMessage"
+        lang:
+          type: string
+          enum: [ar, en]
+        currency:
+          type: string
+          enum: [KWD, USD, EUR, GBP, SAR, AED]
+      required:
+        - messages
+        - lang
+        - currency
+    AssistantResponse:
+      type: object
+      properties:
+        reply:
+          type: string
+        recommendedProductIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - reply
+        - recommendedProductIds
