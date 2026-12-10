@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import {
   ArrowLeft, ArrowRight, ChevronDown, Heart, Menu, Minus, Plus,
-  Search, ShoppingBag, Trash2, X,
+  Search, ShoppingBag, Sparkles, Trash2, X,
 } from "lucide-react";
 import { useGetExchangeRates } from "@workspace/api-client-react";
 import {
@@ -751,6 +751,14 @@ export function Boutique() {
                 {localizedNav[item.id]}
               </button>
             ))}
+            <button
+              type="button"
+              className="v-nav-assistant"
+              onClick={() => setAssistantOpen(true)}
+            >
+              <Sparkles size={13} strokeWidth={1.6} />
+              <span>{t("مساعد التسوق الذكي", "AI Stylist")}</span>
+            </button>
           </nav>
           {menuOpen && (
             <nav className="v-mobile-nav" aria-label={t("التنقل الرئيسي", "Main navigation")}>
@@ -759,6 +767,17 @@ export function Boutique() {
                   {localizedNav[item.id]}
                 </button>
               ))}
+              <button
+                type="button"
+                className="v-mobile-assistant"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setAssistantOpen(true);
+                }}
+              >
+                <Sparkles size={14} strokeWidth={1.6} />
+                <span>{t("مساعد التسوق الذكي", "AI Stylist")}</span>
+              </button>
             </nav>
           )}
         </div>

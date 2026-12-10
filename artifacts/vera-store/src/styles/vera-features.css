@@ -153,6 +153,30 @@
   flex-wrap: wrap;
 }
 
+.vera .v-nav-assistant {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--v-chocolate) !important;
+  font-weight: 500;
+}
+
+.vera .v-nav-assistant svg {
+  color: var(--v-gold);
+}
+
+.vera .v-mobile-assistant {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--v-chocolate);
+  font-weight: 500;
+}
+
+.vera .v-mobile-assistant svg {
+  color: var(--v-gold);
+}
+
 /* AI Shopping Assistant Floating Trigger & Drawer */
 .vera .v-assistant-fab {
   position: fixed;
