@@ -18,3 +18,9 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+SUPABASE_URL = "https://wnjmrhpdaibcgumzsobw.supabase.co/rest/v1/"
+SUPABASE_ANON_KEY = "sb_publishable_Y5dezmd-G3PHDaYK73M5PA_rn1ioJqm  "

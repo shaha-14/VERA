@@ -18,6 +18,117 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
+ * Returns all VÉRA handbags from Supabase public.products
+ * @summary List VÉRA handbags from Supabase
+ */
+export const GetProductsResponse = zod.object({
+  "products": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "nameEn": zod.string(),
+  "category": zod.string(),
+  "categoryEn": zod.string(),
+  "price": zod.number(),
+  "image": zod.string(),
+  "note": zod.string(),
+  "noteEn": zod.string(),
+  "description": zod.string(),
+  "descriptionEn": zod.string(),
+  "dimensions": zod.string(),
+  "dimensionsEn": zod.string(),
+  "label": zod.string().nullish(),
+  "labelEn": zod.string().nullish(),
+  "best": zod.boolean(),
+  "newest": zod.boolean()
+})),
+  "source": zod.enum(['supabase', 'fallback']),
+  "setupRequired": zod.boolean().optional()
+})
+
+
+/**
+ * @summary Register a new user in Supabase
+ */
+export const authSignupBodyFullNameMin = 2;
+
+export const authSignupBodyPasswordMin = 6;
+
+
+
+export const AuthSignupBody = zod.object({
+  "fullName": zod.string().min(authSignupBodyFullNameMin),
+  "email": zod.email(),
+  "password": zod.string().min(authSignupBodyPasswordMin)
+})
+
+export const AuthSignupResponse = zod.object({
+  "user": zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string(),
+  "favorites": zod.array(zod.int())
+}).optional(),
+  "emailConfirmationRequired": zod.boolean()
+})
+
+
+/**
+ * @summary Sign in an existing Supabase user
+ */
+export const authLoginBodyPasswordMin = 6;
+
+
+
+export const AuthLoginBody = zod.object({
+  "email": zod.email(),
+  "password": zod.string().min(authLoginBodyPasswordMin)
+})
+
+export const AuthLoginResponse = zod.object({
+  "user": zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string(),
+  "favorites": zod.array(zod.int())
+}).optional(),
+  "emailConfirmationRequired": zod.boolean()
+})
+
+
+/**
+ * @summary Sign out the current user
+ */
+export const AuthLogoutResponse = zod.object({
+  "status": zod.string()
+})
+
+
+/**
+ * @summary Get currently signed-in user profile
+ */
+export const AuthMeResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "fullName": zod.string(),
+  "favorites": zod.array(zod.int())
+}),zod.null()])
+})
+
+
+/**
+ * @summary Save user favourites in Supabase profiles
+ */
+export const UpdateUserFavoritesBody = zod.object({
+  "favorites": zod.array(zod.int())
+})
+
+export const UpdateUserFavoritesResponse = zod.object({
+  "favorites": zod.array(zod.int())
+})
+
+
+/**
  * Fetches live exchange rates from KWD to supported store currencies via Public Exchange Rate API
  * @summary Get live KWD exchange rates
  */

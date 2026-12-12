@@ -14,6 +14,80 @@ export interface ErrorResponse {
   code?: number;
 }
 
+export interface StoreProduct {
+  id: number;
+  name: string;
+  nameEn: string;
+  category: string;
+  categoryEn: string;
+  price: number;
+  image: string;
+  note: string;
+  noteEn: string;
+  description: string;
+  descriptionEn: string;
+  dimensions: string;
+  dimensionsEn: string;
+  /** @nullable */
+  label?: string | null;
+  /** @nullable */
+  labelEn?: string | null;
+  best: boolean;
+  newest: boolean;
+}
+
+export type ProductsResponseSource = typeof ProductsResponseSource[keyof typeof ProductsResponseSource];
+
+
+export const ProductsResponseSource = {
+  supabase: 'supabase',
+  fallback: 'fallback',
+} as const;
+
+export interface ProductsResponse {
+  products: StoreProduct[];
+  source: ProductsResponseSource;
+  setupRequired?: boolean;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  fullName: string;
+  favorites: number[];
+}
+
+export interface AuthSignupRequest {
+  /** @minLength 2 */
+  fullName: string;
+  email: string;
+  /** @minLength 6 */
+  password: string;
+}
+
+export interface AuthLoginRequest {
+  email: string;
+  /** @minLength 6 */
+  password: string;
+}
+
+export interface AuthResponse {
+  user?: AuthUser;
+  emailConfirmationRequired: boolean;
+}
+
+export interface CurrentUserResponse {
+  user: AuthUser | null;
+}
+
+export interface FavoritesRequest {
+  favorites: number[];
+}
+
+export interface FavoritesResponse {
+  favorites: number[];
+}
+
 export interface ExchangeRatesMap {
   KWD: number;
   USD: number;

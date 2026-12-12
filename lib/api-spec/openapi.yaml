@@ -11,7 +11,9 @@ tags:
   - name: health
     description: Health operations
   - name: store
-    description: VÉRA store exchange rates and AI shopping assistant
+    description: VÉRA store products, exchange rates, and AI shopping assistant
+  - name: auth
+    description: Supabase user authentication and profile sync
 paths:
   /healthz:
     get:
@@ -26,6 +28,115 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /products:
+    get:
+      operationId: getProducts
+      tags: [store]
+      summary: List VÉRA handbags from Supabase
+      description: Returns all VÉRA handbags from Supabase public.products
+      responses:
+        "200":
+          description: Product catalog response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductsResponse"
+  /auth/signup:
+    post:
+      operationId: authSignup
+      tags: [auth]
+      summary: Register a new user in Supabase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthSignupRequest"
+      responses:
+        "200":
+          description: User registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid request or signup error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/login:
+    post:
+      operationId: authLogin
+      tags: [auth]
+      summary: Sign in an existing Supabase user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AuthLoginRequest"
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/logout:
+    post:
+      operationId: authLogout
+      tags: [auth]
+      summary: Sign out the current user
+      responses:
+        "200":
+          description: Signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/me:
+    get:
+      operationId: authMe
+      tags: [auth]
+      summary: Get currently signed-in user profile
+      responses:
+        "200":
+          description: Current user or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUserResponse"
+  /auth/favorites:
+    put:
+      operationId: updateUserFavorites
+      tags: [auth]
+      summary: Save user favourites in Supabase profiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FavoritesRequest"
+      responses:
+        "200":
+          description: Updated favourites
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FavoritesResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /exchange-rates:
     get:
       operationId: getExchangeRates
@@ -106,6 +217,158 @@ components:
           type: integer
       required:
         - error
+    StoreProduct:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameEn:
+          type: string
+        category:
+          type: string
+        categoryEn:
+          type: string
+        price:
+          type: number
+        image:
+          type: string
+        note:
+          type: string
+        noteEn:
+          type: string
+        description:
+          type: string
+        descriptionEn:
+          type: string
+        dimensions:
+          type: string
+        dimensionsEn:
+          type: string
+        label:
+          type: string
+          nullable: true
+        labelEn:
+          type: string
+          nullable: true
+        best:
+          type: boolean
+        newest:
+          type: boolean
+      required:
+        - id
+        - name
+        - nameEn
+        - category
+        - categoryEn
+        - price
+        - image
+        - note
+        - noteEn
+        - description
+        - descriptionEn
+        - dimensions
+        - dimensionsEn
+        - best
+        - newest
+    ProductsResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/StoreProduct"
+        source:
+          type: string
+          enum: [supabase, fallback]
+        setupRequired:
+          type: boolean
+      required:
+        - products
+        - source
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        favorites:
+          type: array
+          items:
+            type: integer
+      required:
+        - id
+        - email
+        - fullName
+        - favorites
+    AuthSignupRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+      required:
+        - fullName
+        - email
+        - password
+    AuthLoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+      required:
+        - email
+        - password
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/AuthUser"
+        emailConfirmationRequired:
+          type: boolean
+      required:
+        - emailConfirmationRequired
+    CurrentUserResponse:
+      type: object
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/AuthUser"
+            - type: "null"
+      required:
+        - user
+    FavoritesRequest:
+      type: object
+      properties:
+        favorites:
+          type: array
+          items:
+            type: integer
+      required:
+        - favorites
+    FavoritesResponse:
+      type: object
+      properties:
+        favorites:
+          type: array
+          items:
+            type: integer
+      required:
+        - favorites
     ExchangeRatesMap:
       type: object
       properties:

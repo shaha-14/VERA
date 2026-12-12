@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { Loader2, Send, Sparkles, X, ArrowUpRight, ShoppingBag } from "lucide-react";
 import { useRecommendHandbags } from "@workspace/api-client-react";
 import {
-  products,
+  products as defaultProducts,
   formatPrice,
   type CurrencyCode,
+  type Product,
 } from "../data/products";
 
 interface ChatEntry {
@@ -20,6 +21,7 @@ interface ShoppingAssistantProps {
   lang: "ar" | "en";
   currency: CurrencyCode;
   rates?: Record<CurrencyCode, number>;
+  catalog?: Product[];
   onAddToCart: (productId: number) => void;
   onSelectProduct: (productId: number) => void;
 }
@@ -43,9 +45,11 @@ export function ShoppingAssistant({
   lang,
   currency,
   rates,
+  catalog,
   onAddToCart,
   onSelectProduct,
 }: ShoppingAssistantProps) {
+  const products = catalog && catalog.length > 0 ? catalog : defaultProducts;
   const en = lang === "en";
   const t = (ar: string, english: string) => (en ? english : ar);
 

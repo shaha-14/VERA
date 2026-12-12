@@ -2,11 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import {
   ArrowLeft, ArrowRight, ChevronDown, Heart, Menu, Minus, Plus,
-  Search, ShoppingBag, Sparkles, Trash2, X,
+  Search, ShoppingBag, Sparkles, Trash2, User, X,
 } from "lucide-react";
-import { useGetExchangeRates } from "@workspace/api-client-react";
 import {
-  products,
+  useAuthMe,
+  useGetExchangeRates,
+  useGetProducts,
+  useUpdateUserFavorites,
+  type AuthUser,
+} from "@workspace/api-client-react";
+import {
+  products as defaultProducts,
   SUPPORTED_CURRENCIES,
   formatPrice,
   type Category,
@@ -14,6 +20,7 @@ import {
   type Product,
 } from "../data/products";
 import { ShoppingAssistant } from "../components/ShoppingAssistant";
+import { AccountDrawer } from "../components/AccountDrawer";
 import "../styles/vera-group.css";
 import "../styles/vera-boutique.css";
 import "../styles/vera-features.css";
@@ -133,6 +140,37 @@ function ProductCard({
 export function Boutique() {
   const [, setLocation] = useLocation();
   const [isProductRoute, productParams] = useRoute("/product/:id");
+
+  const { data: productsData } = useGetProducts({
+    query: { staleTime: 5 * 60 * 1000 },
+  });
+
+  const products: Product[] = useMemo(() => {
+    if (!productsData?.products?.length) return defaultProducts;
+    return productsData.products.map((p) => ({
+      id: p.id,
+      name: p.name,
+      nameEn: p.nameEn,
+      category: p.category as Category,
+      categoryEn: p.categoryEn,
+      price: p.price,
+      image:
+        p.image.startsWith("http") || p.image.startsWith("/")
+          ? p.image
+          : img(p.image),
+      note: p.note,
+      noteEn: p.noteEn,
+      description: p.description,
+      descriptionEn: p.descriptionEn,
+      dimensions: p.dimensions,
+      dimensionsEn: p.dimensionsEn,
+      label: p.label ?? undefined,
+      labelEn: p.labelEn ?? undefined,
+      best: p.best,
+      newest: p.newest,
+    }));
+  }, [productsData]);
+
   const selectedProductId = isProductRoute ? Number(productParams?.id) : null;
   const selectedProduct = selectedProductId
     ? products.find((p) => p.id === selectedProductId) ?? null
@@ -150,9 +188,25 @@ export function Boutique() {
   const [favorites, setFavorites] = useState<number[]>(() => loadList<number[]>("vera-favorites", []));
   const [cartOpen, setCartOpen] = useState(false);
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [toast, setToast] = useState("");
   const [contactNotice, setContactNotice] = useState("");
+
+  const { data: authMeData } = useAuthMe({
+    query: { staleTime: 5 * 60 * 1000, retry: false },
+  });
+  const updateFavoritesMutation = useUpdateUserFavorites();
+
+  useEffect(() => {
+    if (authMeData?.user) {
+      setCurrentUser(authMeData.user);
+      if (authMeData.user.favorites.length > 0) {
+        setFavorites(authMeData.user.favorites);
+      }
+    }
+  }, [authMeData]);
 
   const {
     data: ratesData,
@@ -246,9 +300,33 @@ export function Boutique() {
     setCart((current) => current.filter((item) => item.id !== id));
 
   const toggleFavorite = (id: number) =>
-    setFavorites((current) =>
-      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
-    );
+    setFavorites((current) => {
+      const next = current.includes(id)
+        ? current.filter((value) => value !== id)
+        : [...current, id];
+      if (currentUser) {
+        void updateFavoritesMutation.mutateAsync({ data: { favorites: next } }).catch(() => {});
+      }
+      return next;
+    });
+
+  const handleAuthChange = (nextUser: AuthUser | null) => {
+    setCurrentUser(nextUser);
+    if (nextUser) {
+      const merged = Array.from(new Set([...nextUser.favorites, ...favorites]));
+      setFavorites(merged);
+      if (merged.length !== nextUser.favorites.length) {
+        void updateFavoritesMutation.mutateAsync({ data: { favorites: merged } }).catch(() => {});
+      }
+      setToast(
+        en
+          ? `Welcome, ${nextUser.fullName || nextUser.email}`
+          : `أهلاً بكِ، ${nextUser.fullName || nextUser.email}`,
+      );
+    } else {
+      setToast(en ? "Signed out" : "تم تسجيل الخروج");
+    }
+  };
 
   const featured = products.filter((p) => p.best);
   const latest = products.filter((p) => p.newest);
@@ -731,6 +809,15 @@ export function Boutique() {
               <button className="v-iconbtn" onClick={() => go("shop")} aria-label={t("البحث عن حقيبة", "Search handbags")}>
                 <Search size={19} strokeWidth={1.5} />
               </button>
+              <button
+                className="v-iconbtn"
+                onClick={() => setAccountOpen(true)}
+                aria-label={currentUser ? t("حسابكِ", "Your account") : t("تسجيل الدخول", "Sign in")}
+                title={currentUser ? currentUser.fullName || currentUser.email : t("حساب VÉRA", "VÉRA Account")}
+              >
+                <User size={19} strokeWidth={1.5} />
+                {currentUser && <span className="v-account-dot" />}
+              </button>
               <button className="v-iconbtn" onClick={() => go("favorites")} aria-label={`${localizedNav.favorites}, ${favorites.length}`}>
                 <Heart size={19} strokeWidth={1.5} />
                 {favorites.length > 0 && <span className="v-badge">{favorites.length}</span>}
@@ -826,8 +913,19 @@ export function Boutique() {
         lang={lang}
         currency={currency}
         rates={rates}
+        catalog={products}
         onAddToCart={addToCart}
         onSelectProduct={openProduct}
+      />
+
+      <AccountDrawer
+        open={accountOpen}
+        onOpenChange={setAccountOpen}
+        lang={lang}
+        user={currentUser}
+        favoritesCount={favorites.length}
+        onAuthChange={handleAuthChange}
+        onOpenFavorites={() => go("favorites")}
       />
 
       {cartOpen && (
