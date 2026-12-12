@@ -37,6 +37,26 @@ function setSessionCookie(req: Request, res: Response, accessToken: string) {
   res.cookie(COOKIE_NAME, accessToken, getCookieOptions(req));
 }
 
+async function fetchUserFavoritesFromTable(
+  accessToken: string,
+  userId: string,
+): Promise<number[]> {
+  const supabase = getSupabaseClient(accessToken);
+  const { data, error } = await supabase
+    .from("favourites")
+    .select("product_id")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+
+  if (error || !Array.isArray(data)) {
+    return [];
+  }
+
+  return data
+    .map((row: { product_id: unknown }) => Number(row.product_id))
+    .filter((id: number) => Number.isInteger(id));
+}
+
 async function fetchUserProfile(
   accessToken: string,
   userId: string,
@@ -44,19 +64,20 @@ async function fetchUserProfile(
   fallbackName: string,
 ) {
   const supabase = getSupabaseClient(accessToken);
-  const { data } = await supabase
-    .from("profiles")
-    .select("full_name, email, favorites")
-    .eq("id", userId)
-    .maybeSingle();
+  const [{ data: profileData }, favorites] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, email")
+      .eq("id", userId)
+      .maybeSingle(),
+    fetchUserFavoritesFromTable(accessToken, userId),
+  ]);
 
   return {
     id: userId,
-    email: data?.email || fallbackEmail,
-    fullName: data?.full_name || fallbackName,
-    favorites: Array.isArray(data?.favorites)
-      ? data.favorites.map((v: unknown) => Number(v)).filter((n: number) => Number.isInteger(n))
-      : [],
+    email: profileData?.email || fallbackEmail,
+    fullName: profileData?.full_name || fallbackName,
+    favorites,
   };
 }
 
@@ -262,32 +283,63 @@ router.put("/auth/favorites", async (req, res) => {
       return;
     }
 
-    const uniqueFavs = Array.from(new Set(parsed.data.favorites));
-    const metaName =
-      typeof data.user.user_metadata?.full_name === "string"
-        ? data.user.user_metadata.full_name
-        : "";
-
-    const { error: upsertErr } = await supabase.from("profiles").upsert(
-      {
-        id: data.user.id,
-        email: data.user.email ?? "",
-        full_name: metaName,
-        favorites: uniqueFavs,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "id" },
+    const userId = data.user.id;
+    const desiredIds = Array.from(
+      new Set(parsed.data.favorites.filter((id) => Number.isInteger(id) && id > 0)),
     );
 
-    if (upsertErr) {
-      req.log.error({ upsertErr }, "Failed to upsert favorites in Supabase profiles");
-      res.status(401).json({ error: upsertErr.message, code: 401 });
+    const { data: existingRows, error: selectErr } = await supabase
+      .from("favourites")
+      .select("product_id")
+      .eq("user_id", userId);
+
+    if (selectErr) {
+      req.log.error({ selectErr }, "Failed to read favourites table in Supabase");
+      res.status(401).json({ error: selectErr.message, code: 401 });
       return;
     }
 
-    res.json(UpdateUserFavoritesResponse.parse({ favorites: uniqueFavs }));
+    const existingIds = new Set(
+      (existingRows ?? []).map((r: { product_id: unknown }) => Number(r.product_id)),
+    );
+    const desiredSet = new Set(desiredIds);
+
+    const toInsert = desiredIds
+      .filter((id) => !existingIds.has(id))
+      .map((product_id) => ({ user_id: userId, product_id }));
+
+    const toDelete = Array.from(existingIds).filter((id) => !desiredSet.has(id));
+
+    if (toInsert.length > 0) {
+      const { error: insertErr } = await supabase
+        .from("favourites")
+        .upsert(toInsert, { onConflict: "user_id,product_id" });
+
+      if (insertErr) {
+        req.log.error({ insertErr }, "Failed to insert favourites in Supabase");
+        res.status(401).json({ error: insertErr.message, code: 401 });
+        return;
+      }
+    }
+
+    if (toDelete.length > 0) {
+      const { error: deleteErr } = await supabase
+        .from("favourites")
+        .delete()
+        .eq("user_id", userId)
+        .in("product_id", toDelete);
+
+      if (deleteErr) {
+        req.log.error({ deleteErr }, "Failed to delete favourites in Supabase");
+        res.status(401).json({ error: deleteErr.message, code: 401 });
+        return;
+      }
+    }
+
+    const saved = await fetchUserFavoritesFromTable(token, userId);
+    res.json(UpdateUserFavoritesResponse.parse({ favorites: saved }));
   } catch (err) {
-    req.log.error({ err }, "Failed to save favorites in Supabase");
+    req.log.error({ err }, "Failed to save favorites in Supabase favourites table");
     res.status(401).json({ error: "Could not save favorites.", code: 401 });
   }
 });

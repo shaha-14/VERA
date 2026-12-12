@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import {
-  ArrowLeft, ArrowRight, ChevronDown, Heart, Menu, Minus, Plus,
+  ArrowLeft, ArrowRight, ChevronDown, Heart, LogOut, Menu, Minus, Plus,
   Search, ShoppingBag, Sparkles, Trash2, User, X,
 } from "lucide-react";
 import {
+  useAuthLogout,
   useAuthMe,
   useGetExchangeRates,
   useGetProducts,
@@ -198,6 +199,16 @@ export function Boutique() {
     query: { staleTime: 5 * 60 * 1000, retry: false },
   });
   const updateFavoritesMutation = useUpdateUserFavorites();
+  const logoutMutation = useAuthLogout();
+
+  const handleHeaderLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+    } catch {
+      // ignore
+    }
+    handleAuthChange(null);
+  };
 
   useEffect(() => {
     if (authMeData?.user) {
@@ -809,15 +820,40 @@ export function Boutique() {
               <button className="v-iconbtn" onClick={() => go("shop")} aria-label={t("البحث عن حقيبة", "Search handbags")}>
                 <Search size={19} strokeWidth={1.5} />
               </button>
-              <button
-                className="v-iconbtn"
-                onClick={() => setAccountOpen(true)}
-                aria-label={currentUser ? t("حسابكِ", "Your account") : t("تسجيل الدخول", "Sign in")}
-                title={currentUser ? currentUser.fullName || currentUser.email : t("حساب VÉRA", "VÉRA Account")}
-              >
-                <User size={19} strokeWidth={1.5} />
-                {currentUser && <span className="v-account-dot" />}
-              </button>
+              {currentUser ? (
+                <div className="v-nav-user">
+                  <button
+                    className="v-nav-user-btn"
+                    onClick={() => setAccountOpen(true)}
+                    aria-label={t("حسابكِ", "Your account")}
+                    title={currentUser.email}
+                  >
+                    <User size={16} strokeWidth={1.5} />
+                    <span className="v-nav-user-name">
+                      {currentUser.fullName || currentUser.email}
+                    </span>
+                  </button>
+                  <button
+                    className="v-nav-logout"
+                    onClick={() => void handleHeaderLogout()}
+                    disabled={logoutMutation.isPending}
+                    aria-label={t("تسجيل الخروج", "Sign out")}
+                    title={t("تسجيل الخروج", "Sign out")}
+                  >
+                    <LogOut size={13} strokeWidth={1.5} />
+                    <span>{t("خروج", "Sign out")}</span>
+                  </button>
+                </div>
+              ) : (
+                <button
+                  className="v-iconbtn"
+                  onClick={() => setAccountOpen(true)}
+                  aria-label={t("تسجيل الدخول", "Sign in")}
+                  title={t("حساب VÉRA", "VÉRA Account")}
+                >
+                  <User size={19} strokeWidth={1.5} />
+                </button>
+              )}
               <button className="v-iconbtn" onClick={() => go("favorites")} aria-label={`${localizedNav.favorites}, ${favorites.length}`}>
                 <Heart size={19} strokeWidth={1.5} />
                 {favorites.length > 0 && <span className="v-badge">{favorites.length}</span>}
@@ -865,6 +901,21 @@ export function Boutique() {
                 <Sparkles size={14} strokeWidth={1.6} />
                 <span>{t("مساعد التسوق الذكي", "AI Stylist")}</span>
               </button>
+              {currentUser && (
+                <button
+                  type="button"
+                  className="v-mobile-assistant"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void handleHeaderLogout();
+                  }}
+                >
+                  <LogOut size={14} strokeWidth={1.6} />
+                  <span>
+                    {t("تسجيل الخروج", "Sign out")} ({currentUser.fullName || currentUser.email})
+                  </span>
+                </button>
+              )}
             </nav>
           )}
         </div>

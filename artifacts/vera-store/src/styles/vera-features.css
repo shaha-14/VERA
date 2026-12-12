@@ -241,6 +241,70 @@
   background: var(--v-gold);
 }
 
+.vera .v-nav-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--v-line);
+  padding: 4px 10px;
+  background: var(--v-paper);
+}
+
+.vera .v-nav-user-btn {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--v-chocolate);
+  font-size: 11px;
+  transition: color .2s;
+}
+
+.vera .v-nav-user-btn:hover {
+  color: var(--v-gold);
+}
+
+.vera .v-nav-user-name {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vera .v-nav-logout {
+  border: 0;
+  border-inline-start: 1px solid var(--v-line);
+  background: none;
+  padding: 2px 0 2px 8px;
+  padding-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  color: var(--v-muted);
+  font-size: 10.5px;
+  transition: color .2s;
+}
+
+.vera .v-nav-logout:hover {
+  color: var(--v-chocolate);
+}
+
+@media (max-width: 650px) {
+  .vera .v-nav-user-name,
+  .vera .v-nav-logout span {
+    display: none;
+  }
+
+  .vera .v-nav-user {
+    padding: 4px 6px;
+    gap: 5px;
+  }
+}
+
 /* AI Shopping Assistant Floating Trigger & Drawer */
 .vera .v-assistant-fab {
   position: fixed;
