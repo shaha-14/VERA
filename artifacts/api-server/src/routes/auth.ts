@@ -1,4 +1,4 @@
-import { Router, type IRouter, type Response } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import {
   AuthLoginBody,
   AuthLoginResponse,
@@ -14,17 +14,35 @@ import { getSupabaseClient, isSupabaseConfigured } from "../lib/supabase";
 const router: IRouter = Router();
 const COOKIE_NAME = "vera_sb_token";
 
-function setSessionCookie(res: Response, accessToken: string) {
-  res.cookie(COOKIE_NAME, accessToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
-    path: "/",
-  });
+function isHttpsRequest(req: Request): boolean {
+  return (
+    req.secure ||
+    req.headers["x-forwarded-proto"] === "https" ||
+    process.env.NODE_ENV === "production"
+  );
 }
 
-async function fetchUserProfile(accessToken: string, userId: string, fallbackEmail: string, fallbackName: string) {
+function getCookieOptions(req: Request) {
+  const https = isHttpsRequest(req);
+  return {
+    httpOnly: true,
+    sameSite: (https ? "none" : "lax") as "none" | "lax",
+    secure: https,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/",
+  };
+}
+
+function setSessionCookie(req: Request, res: Response, accessToken: string) {
+  res.cookie(COOKIE_NAME, accessToken, getCookieOptions(req));
+}
+
+async function fetchUserProfile(
+  accessToken: string,
+  userId: string,
+  fallbackEmail: string,
+  fallbackName: string,
+) {
   const supabase = getSupabaseClient(accessToken);
   const { data } = await supabase
     .from("profiles")
@@ -50,7 +68,10 @@ router.post("/auth/signup", async (req, res) => {
 
   const parsed = AuthSignupBody.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: "Please provide a valid name, email, and password (at least 6 characters).", code: 400 });
+    res.status(400).json({
+      error: "Please provide a valid name, email, and password (at least 6 characters).",
+      code: 400,
+    });
     return;
   }
 
@@ -71,9 +92,9 @@ router.post("/auth/signup", async (req, res) => {
     }
 
     if (data.session?.access_token) {
-      setSessionCookie(res, data.session.access_token);
+      setSessionCookie(req, res, data.session.access_token);
       const authedClient = getSupabaseClient(data.session.access_token);
-      await authedClient.from("profiles").upsert(
+      const { error: upsertErr } = await authedClient.from("profiles").upsert(
         {
           id: data.user.id,
           email: data.user.email ?? email,
@@ -81,6 +102,10 @@ router.post("/auth/signup", async (req, res) => {
         },
         { onConflict: "id" },
       );
+
+      if (upsertErr) {
+        req.log.error({ upsertErr }, "Supabase profiles upsert failed on signup");
+      }
 
       const profile = await fetchUserProfile(
         data.session.access_token,
@@ -133,11 +158,15 @@ router.post("/auth/login", async (req, res) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error || !data.session || !data.user) {
-      res.status(401).json({ error: error?.message ?? "Invalid email or password.", code: 401 });
+      const msg =
+        error?.message === "Email not confirmed"
+          ? "البريد الإلكتروني غير مؤكد بعد. يرجى تأكيد البريد الإلكتروني أو تعطيل خيار Confirm email في إعدادات Supabase Auth."
+          : error?.message ?? "Invalid email or password.";
+      res.status(401).json({ error: msg, code: 401 });
       return;
     }
 
-    setSessionCookie(res, data.session.access_token);
+    setSessionCookie(req, res, data.session.access_token);
     const metaName =
       typeof data.user.user_metadata?.full_name === "string"
         ? data.user.user_metadata.full_name
@@ -161,8 +190,14 @@ router.post("/auth/login", async (req, res) => {
   }
 });
 
-router.post("/auth/logout", (_req, res) => {
-  res.clearCookie(COOKIE_NAME, { path: "/" });
+router.post("/auth/logout", (req, res) => {
+  const opts = getCookieOptions(req);
+  res.clearCookie(COOKIE_NAME, {
+    path: opts.path,
+    sameSite: opts.sameSite,
+    secure: opts.secure,
+    httpOnly: opts.httpOnly,
+  });
   res.json(AuthLogoutResponse.parse({ status: "ok" }));
 });
 
@@ -177,7 +212,13 @@ router.get("/auth/me", async (req, res) => {
     const supabase = getSupabaseClient(token);
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data.user) {
-      res.clearCookie(COOKIE_NAME, { path: "/" });
+      const opts = getCookieOptions(req);
+      res.clearCookie(COOKIE_NAME, {
+        path: opts.path,
+        sameSite: opts.sameSite,
+        secure: opts.secure,
+        httpOnly: opts.httpOnly,
+      });
       res.json(AuthMeResponse.parse({ user: null }));
       return;
     }
@@ -227,7 +268,7 @@ router.put("/auth/favorites", async (req, res) => {
         ? data.user.user_metadata.full_name
         : "";
 
-    await supabase.from("profiles").upsert(
+    const { error: upsertErr } = await supabase.from("profiles").upsert(
       {
         id: data.user.id,
         email: data.user.email ?? "",
@@ -237,6 +278,12 @@ router.put("/auth/favorites", async (req, res) => {
       },
       { onConflict: "id" },
     );
+
+    if (upsertErr) {
+      req.log.error({ upsertErr }, "Failed to upsert favorites in Supabase profiles");
+      res.status(401).json({ error: upsertErr.message, code: 401 });
+      return;
+    }
 
     res.json(UpdateUserFavoritesResponse.parse({ favorites: uniqueFavs }));
   } catch (err) {
